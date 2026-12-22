@@ -1,6 +1,6 @@
 import { execFileSync, spawn } from "node:child_process";
 import { createServer } from "node:net";
-import { readFile } from "node:fs/promises";
+import { readFile, readdir } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
 
@@ -82,6 +82,34 @@ expect(
   "no directive ships plain HTML with no astro-island",
   !none.includes("<astro-island") && none.includes("<button")
 );
+
+// ViewTransition contract, checked against the pinned Astro build output:
+// the persisted island carries the same persist id on both pages, and the
+// ClientRouter bundle ships every lifecycle event the model orders.
+const otherHtml = await readFile(
+  path.join(fixtureDir, "dist", "other", "index.html"),
+  "utf8"
+);
+const persistId = (page) =>
+  page.match(/data-astro-transition-persist="([^"]+)"/)?.[1];
+expect(
+  "persisted island keeps its persist id across pages",
+  persistId(html) !== undefined && persistId(html) === persistId(otherHtml)
+);
+const assetNames = await readdir(path.join(fixtureDir, "dist", "_astro"));
+const routerAsset = assetNames.find((name) => name.startsWith("ClientRouter"));
+const routerBundle = routerAsset
+  ? await readFile(path.join(fixtureDir, "dist", "_astro", routerAsset), "utf8")
+  : "";
+for (const event of [
+  "astro:before-preparation",
+  "astro:after-preparation",
+  "astro:before-swap",
+  "astro:after-swap",
+  "astro:page-load",
+]) {
+  expect(`ClientRouter ships ${event}`, routerBundle.includes(event));
+}
 
 // ServerIsland contract: build the adapter fixture, serve it, and check
 // the shell, the fallback, and the deferred island response.

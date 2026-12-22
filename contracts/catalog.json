@@ -47,9 +47,10 @@
       "model": "ViewTransition",
       "nonGuarantees": [
         "Animation timing and browser view-transition support are out of scope.",
+        "Conformance checks build output only; runtime navigation is not exercised.",
         "Persisted island state identity across multiple navigations is not yet modelled."
       ],
-      "status": "model-checked, conformance pending",
+      "status": "model-checked, conformance-checked",
       "title": "View transition lifecycle order"
     }
   ]

@@ -1,10 +1,12 @@
 ---
 import Counter from '../components/Counter.jsx';
+import { ClientRouter } from 'astro:transitions';
 ---
 
 <html lang="en">
   <head>
     <meta charset="utf-8" />
+    <ClientRouter />
     <title>astro-tla conformance fixture</title>
   </head>
   <body>
@@ -14,5 +16,7 @@ import Counter from '../components/Counter.jsx';
     <section data-case="media"><Counter label="media" client:media="(max-width: 600px)" /></section>
     <section data-case="only"><Counter label="only" client:only="react" /></section>
     <section data-case="none"><Counter label="none" /></section>
+      <section data-case="persist"><Counter label="persist" client:load transition:persist="counter" /></section>
+    <a href="/other">other</a>
   </body>
 </html>
