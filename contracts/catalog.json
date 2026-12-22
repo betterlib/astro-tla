@@ -20,9 +20,10 @@
       "title": "Island hydration triggers"
     },
     {
-      "bounds": "One server island, one shell.",
+      "bounds": "One server island, one cached shell, two visitors.",
       "guarantees": [
         "The cached page shell contains fallback content, never personalised island content.",
+        "A visitor never sees island content personalised for the other visitor.",
         "The island becomes visible only after a successful server render response.",
         "Until the swap, the visitor sees the fallback, including while fetching and after a failed render."
       ],
