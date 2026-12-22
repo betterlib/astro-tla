@@ -9,7 +9,7 @@
 
 **Find bugs in your Astro code with bounded TLA+ models, public contracts, and conformance checks of Astro behaviour.**
 
-Inspired by [kitten/react-tla](https://github.com/kitten/react-tla), which does the same for React. This project models the parts of Astro where ordering matters: island hydration, server islands, view transitions, middleware, actions, and streaming.
+Inspired by [kitten/react-tla](https://github.com/kitten/react-tla), which does the same for React. This project models the parts of Astro where ordering matters: island hydration, server islands, view transitions, middleware, actions, forms, and streaming.
 
 ## Install
 
@@ -45,7 +45,7 @@ const results = await checkAll();
 
 - **Bounded TLA+ models** in `models/`. Each model explores every interleaving of the relevant events within a stated bound, checked with [everystate](https://github.com/mattzcarey/everystate).
 - **Public contracts** in `contracts/catalog.json`. Each contract says what it guarantees, what it does not guarantee, and the bound the model was checked at.
-- **Conformance checks** in `conformance/` (repository only, not in the npm package). Fixture Astro projects pinned to a specific Astro version (currently 7.5.3) are built, served where needed, and compared against the model assumptions. Build output covers island directives, persist ids, and the server island shell. A headless browser covers hydration, view transitions, server island swaps, and action calls. Requests to a running adapter server cover middleware order and streaming.
+- **Conformance checks** in `conformance/` (repository only, not in the npm package). Fixture Astro projects pinned to a specific Astro version (currently 7.5.3) are built, served where needed, and compared against the model assumptions. Build output covers island directives, persist ids, and the server island shell. A headless browser covers hydration, view transitions, server island swaps, action calls, and form submissions. Requests to a running adapter server cover middleware and streaming.
 
 A passing model check proves the property inside the stated bound. It does not prove Astro as a whole, and each contract lists its non-guarantees explicitly.
 
@@ -53,12 +53,15 @@ A passing model check proves the property inside the stated bound. It does not p
 
 | Contract          | Model             | Status                                   |
 | ----------------- | ----------------- | ---------------------------------------- |
-| `island-hydration` | `IslandHydration` | model-checked, conformance-checked       |
-| `server-island`    | `ServerIsland`    | model-checked, conformance-checked       |
-| `view-transition`  | `ViewTransition`  | model-checked, conformance-checked       |
-| `middleware-order` | `MiddlewareOrder` | model-checked, conformance-checked       |
-| `action-submission` | `ActionSubmission` | model-checked, conformance-checked     |
-| `streaming-order`  | `StreamingOrder`  | model-checked, conformance-checked       |
+| `island-hydration` | `IslandHydration` | model-checked, conformance-checked |
+| `server-island` | `ServerIsland` | model-checked, conformance-checked |
+| `view-transition` | `ViewTransition` | model-checked, conformance-checked |
+| `middleware-order` | `MiddlewareOrder` | model-checked, conformance-checked |
+| `middleware-next` | `MiddlewareNext` | model-checked, conformance-checked |
+| `middleware-error` | `MiddlewareError` | model-checked, conformance-checked |
+| `middleware-rewrite` | `MiddlewareRewrite` | model-checked, conformance-checked |
+| `action-submission` | `ActionSubmission` | model-checked, conformance-checked |
+| `streaming-order` | `StreamingOrder` | model-checked, conformance-checked |
 
 ## Contributing
 

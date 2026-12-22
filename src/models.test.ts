@@ -188,6 +188,84 @@ const mutations = [
     from: `/\\ stream' = "broken"\n  /\\ UNCHANGED <<pageResult, componentResult, status,`,
     to: `/\\ stream' = "broken"\n  /\\ status' = 302\n  /\\ UNCHANGED <<pageResult, componentResult,`,
   },
+  {
+    model: "MiddlewareNext",
+    property: "AwaitedCodeWaits",
+    from: `  /\\ call # "unawaited" => renders = started\n`,
+    to: ``,
+  },
+  {
+    model: "MiddlewareNext",
+    property: "EveryCallRenders",
+    from: `/\\ started = Planned\n`,
+    to: `/\\ started > 0\n`,
+  },
+  {
+    model: "MiddlewareNext",
+    property: "NothingReachesOuter",
+    from: `outerGot' = returns`,
+    to: `outerGot' = "response"`,
+  },
+  {
+    model: "MiddlewareError",
+    property: "UncaughtShowsErrorPage",
+    from: `status' = 500`,
+    to: `status' = status`,
+  },
+  {
+    model: "MiddlewareError",
+    property: "PageErrorRunsMiddlewareTwice",
+    from: `pass' = IF pass = "request" THEN`,
+    to: `pass' = IF pass = "request" /\\ fault # Page THEN`,
+  },
+  {
+    model: "MiddlewareError",
+    property: "FailingMiddlewareIsSkipped",
+    from: `pass = "error" /\\ depth = Count\n`,
+    to: `pass = "error"\n`,
+  },
+  {
+    model: "MiddlewareError",
+    property: "ErrorSkipsCodeAfterNext",
+    from: `/\\ resumed' = IF`,
+    to: `/\\ resumed' = IF TRUE \\/`,
+  },
+  {
+    model: "MiddlewareError",
+    property: "CatchPreventsRerun",
+    from: `phase' = IF Catches(depth) THEN "outward" ELSE "throwing"`,
+    to: `phase' = "throwing"`,
+  },
+  {
+    model: "MiddlewareRewrite",
+    property: "OnlyTargetRenders",
+    from: `rendered' = url\n`,
+    to: `rendered' = "original"\n`,
+  },
+  {
+    model: "MiddlewareRewrite",
+    property: "NextPathContinues",
+    from: `IF Rewrites /\\ method = "context" THEN`,
+    to: `IF Rewrites THEN`,
+  },
+  {
+    model: "MiddlewareRewrite",
+    property: "ContextRewriteRestarts",
+    from: `IF Rewrites /\\ method = "context" THEN`,
+    to: `IF FALSE THEN`,
+  },
+  {
+    model: "MiddlewareRewrite",
+    property: "LaterRunsSeeTarget",
+    from: `sawTarget' = Append(sawTarget, url = "target")`,
+    to: `sawTarget' = Append(sawTarget, Rewrites)`,
+  },
+  {
+    model: "MiddlewareRewrite",
+    property: "ExitsInReverse",
+    from: `Append(exited, open[Len(open)])`,
+    to: `Append(exited, open[1])`,
+  },
 ];
 
 describe("model properties", () => {

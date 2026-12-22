@@ -66,11 +66,64 @@
       "id": "middleware-order",
       "model": "MiddlewareOrder",
       "nonGuarantees": [
-        "Calling next() without awaiting it, calling it more than once, rewrites, and thrown errors are not modelled.",
+        "Other ways to call next() are covered by middleware-next, thrown errors by middleware-error, and rewrites by middleware-rewrite.",
         "await next() resolves once the response exists; with streaming, components may still be rendering the body."
       ],
       "status": "model-checked, conformance-checked",
       "title": "Middleware order"
+    },
+    {
+      "bounds": "One middleware that awaits next() once, awaits it twice, or calls it once without awaiting it.",
+      "guarantees": [
+        "next() is not memoised: every call runs the later middleware and the page again.",
+        "Code after an awaited next() runs only once the inner response exists.",
+        "A middleware that calls next() and returns nothing still answers with the page, even without awaiting it.",
+        "When a middleware returns nothing, await next() in the middleware around it gives undefined, so reading the response there fails."
+      ],
+      "id": "middleware-next",
+      "model": "MiddlewareNext",
+      "nonGuarantees": [
+        "Code after next() without await does not wait for the page: it can run before the page renders.",
+        "Errors from a next() that is not awaited, and concurrent calls to next(), are not modelled."
+      ],
+      "status": "model-checked, conformance-checked",
+      "title": "Ways to call next()"
+    },
+    {
+      "bounds": "One request through sequence() with two middleware and an on-demand 500.astro, where the page or one middleware throws every time it runs.",
+      "guarantees": [
+        "An error nobody catches answers with status 500 and the error page.",
+        "When the page throws, every middleware runs a second time to render the error page.",
+        "When a middleware throws again for the error page, Astro renders the error page without any middleware.",
+        "An uncaught error skips the code after await next() in every middleware around it.",
+        "A middleware that catches the error from await next() and returns a response prevents the error page and the second middleware run."
+      ],
+      "id": "middleware-error",
+      "model": "MiddlewareError",
+      "nonGuarantees": [
+        "Sites without 500.astro, with a prerendered one, or with one that throws are not modelled.",
+        "An error in a component after the response started cannot reach the middleware; see streaming-order.",
+        "Development servers show the error overlay instead and are out of scope."
+      ],
+      "status": "model-checked, conformance-checked",
+      "title": "Errors in middleware and pages"
+    },
+    {
+      "bounds": "One request through sequence() with three middleware, one of which rewrites once to another on-demand page.",
+      "guarantees": [
+        "next(path) continues with the remaining middleware: none runs twice, and only the later ones see the new URL.",
+        "context.rewrite(path) runs every middleware again from the first with the new URL, the rewriting one included, before the page renders.",
+        "The original page never renders.",
+        "The code after await next() or await context.rewrite() still runs in the reverse order."
+      ],
+      "id": "middleware-rewrite",
+      "model": "MiddlewareRewrite",
+      "nonGuarantees": [
+        "A middleware that rewrites on every run, chained rewrites, and rewrites from a page with Astro.rewrite() are not modelled.",
+        "Rewrites to prerendered pages and of requests with a body are out of scope."
+      ],
+      "status": "model-checked, conformance-checked",
+      "title": "Middleware rewrites"
     },
     {
       "bounds": "Two identical calls to one action from client code; each request or response may be reordered or lost.",

@@ -1,0 +1,8 @@
+---
+import { record } from "../lib/journal.js";
+
+export const prerender = false;
+record(Astro.request.headers.get("x-key"), "500");
+---
+
+<p>error page</p>

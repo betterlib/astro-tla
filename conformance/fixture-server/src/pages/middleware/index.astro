@@ -1,0 +1,13 @@
+---
+import { record } from "../../lib/journal.js";
+
+export const prerender = false;
+
+const { headers } = Astro.request;
+record(headers.get("x-key"), "page");
+if (headers.has("x-page-throws")) {
+  throw new Error("page failed on purpose");
+}
+---
+
+<p>page</p>

@@ -6,7 +6,7 @@ import { checkActionSubmission } from "./action-submission.mjs";
 import { withAdapterServer } from "./adapter-server.mjs";
 import { launchBrowser } from "./browser.mjs";
 import { checkIslandHydration } from "./island-hydration.mjs";
-import { checkMiddlewareOrder } from "./middleware-order.mjs";
+import { checkMiddleware } from "./middleware.mjs";
 import { checkRuntimeNavigation } from "./runtime-navigation.mjs";
 import { checkServerIsland } from "./server-island.mjs";
 import { withStaticServer } from "./static-server.mjs";
@@ -171,7 +171,7 @@ try {
         );
       }
       await checkServerIsland(browser, origin, expect);
-      await checkMiddlewareOrder(origin, expect);
+      await checkMiddleware(origin, expect);
       await checkActionSubmission(browser, origin, expect);
       await checkStreamingOrder(origin, expect);
     }
