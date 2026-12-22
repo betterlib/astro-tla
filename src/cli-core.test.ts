@@ -1,3 +1,4 @@
+import { readFile } from "node:fs/promises";
 import { describe, expect, it } from "vitest";
 import { formatResult, runCli } from "./cli-core.js";
 
@@ -19,6 +20,19 @@ describe("runCli", () => {
     const { io, out } = capture();
     expect(await runCli(["--help"], io)).toBe(0);
     expect(out.join("\n")).toContain("usage: astro-tla");
+  });
+
+  it("prints the package version for --version and -v", async () => {
+    const { version } = JSON.parse(
+      await readFile(new URL("../package.json", import.meta.url), "utf8")
+    ) as { version: string };
+    for (const flag of ["--version", "-v"]) {
+      const { io, out } = capture();
+      expect(await runCli([flag], io)).toBe(0);
+      expect(out).toEqual([version]);
+    }
+    const stray = capture();
+    expect(await runCli(["--version", "extra"], stray.io)).toBe(2);
   });
 
   it("lists contracts for find and for no command", async () => {

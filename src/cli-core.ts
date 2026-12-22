@@ -1,3 +1,4 @@
+import { readFile } from "node:fs/promises";
 import { checkAll, loadCatalog } from "./index.js";
 import type { Contract, ModelResult, TraceStep } from "./index.js";
 
@@ -12,6 +13,7 @@ export const USAGE = [
   "  find                 list contracts",
   "  explain <contract>   show guarantees, non-guarantees, and bounds",
   "  check                model-check every contract",
+  "  --version, -v        print the astro-tla version",
 ].join("\n");
 
 function printContract(contract: Contract, io: CliIo): void {
@@ -57,6 +59,19 @@ export function formatResult(result: ModelResult): string[] {
 
 export async function runCli(args: string[], io: CliIo): Promise<number> {
   const [command, arg, ...extra] = args;
+
+  if (command === "--version" || command === "-v") {
+    if (arg !== undefined) {
+      io.err(`--version takes no arguments\n${USAGE}`);
+      return 2;
+    }
+    // ../package.json resolves from both src/ (tests) and dist/ (built CLI).
+    const pkg = JSON.parse(
+      await readFile(new URL("../package.json", import.meta.url), "utf8")
+    ) as { version: string };
+    io.out(pkg.version);
+    return 0;
+  }
 
   if (command === "--help" || command === "-h" || command === "help") {
     io.out(USAGE);
