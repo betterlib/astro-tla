@@ -16,8 +16,8 @@ export default tseslint.config(
   tseslint.configs.recommended,
   { languageOptions: { globals: globals.node } },
   {
-    // Its page.evaluate callbacks run in the browser.
-    files: ["conformance/runtime-navigation.mjs"],
+    // Their page.evaluate callbacks run in the browser.
+    files: ["conformance/**/*.mjs"],
     languageOptions: { globals: globals.browser },
   },
   eslintConfigPrettier

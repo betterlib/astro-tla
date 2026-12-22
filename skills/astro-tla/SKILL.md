@@ -1,6 +1,6 @@
 ---
 name: astro-tla
-description: Check Astro island hydration, server island, and view transition behaviour against bounded TLA+ models and public contracts. Use when debugging hydration timing, lost clicks before hydration, server island fallback or swap issues, or view transition event ordering in an Astro project.
+description: Check Astro island hydration, server island, view transition, middleware, action, and streaming behaviour against bounded TLA+ models and public contracts. Use when debugging hydration timing, lost clicks before hydration, server island fallback or swap issues, view transition event ordering, middleware order, double-submitted actions, or redirects and errors in streamed pages in an Astro project.
 ---
 
 # astro-tla
@@ -19,6 +19,9 @@ Bounded TLA+ models, public contracts, and conformance checks for Astro behaviou
 - `island-hydration`: hydration only after the directive trigger fires; no directive means no hydration; `client:only` ships no server-rendered HTML; clicks before hydration are not handled by the island, and every click after it is.
 - `server-island`: the cached shell holds fallback content only; a visitor never sees another visitor's island content; the island becomes visible only after a successful render; fallback stays visible until the swap.
 - `view-transition`: lifecycle events fire in order; the swap happens only after preparation; a superseded navigation never swaps and leaves island state untouched; `preventDefault()` on before-preparation causes a full page load that resets every island, persisted ones included; a persisted island keeps its state across the swap while a plain island is recreated.
+- `middleware-order`: middleware runs in `sequence()` order and unwinds in reverse; responding without `next()` skips later middleware and the page.
+- `action-submission`: identical calls each run the handler, so a double click runs it twice; each call gets its own result; a rejected call may still have run.
+- `streaming-order`: component HTML arrives in document order; the status is final once the page frontmatter finished, so redirect there and not in a component.
 
 ## Limits
 

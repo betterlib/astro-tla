@@ -1,7 +1,4 @@
-import { createServer } from "node:http";
-import { readFile } from "node:fs/promises";
-import path from "node:path";
-import { chromium } from "playwright-core";
+import { withPage } from "./browser.mjs";
 
 const FIXTURE_TITLE = "astro-tla conformance fixture";
 const OTHER_TITLE = "astro-tla conformance fixture other";
@@ -12,45 +9,6 @@ const LIFECYCLE = [
   "astro:after-swap",
   "astro:page-load",
 ];
-const CONTENT_TYPES = {
-  ".html": "text/html",
-  ".js": "text/javascript",
-  ".css": "text/css",
-};
-
-async function serveStatic(rootDir) {
-  const server = createServer(async (request, response) => {
-    const { pathname } = new URL(request.url, "http://localhost");
-    const file = path.extname(pathname)
-      ? pathname
-      : path.posix.join(pathname, "index.html");
-    try {
-      const body = await readFile(path.join(rootDir, file));
-      const type = CONTENT_TYPES[path.extname(file)];
-      response.writeHead(200, type ? { "content-type": type } : {}).end(body);
-    } catch {
-      response.writeHead(404).end();
-    }
-  });
-  await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
-  return server;
-}
-
-async function launchBrowser() {
-  const failures = [];
-  for (const channel of ["chrome", "msedge"]) {
-    try {
-      return await chromium.launch({ channel });
-    } catch (error) {
-      failures.push(error);
-    }
-  }
-  throw new AggregateError(
-    failures,
-    `conformance needs Google Chrome or Microsoft Edge installed\n${failures.map(({ message }) => message).join("\n")}`
-  );
-}
-
 // sessionStorage outlives a full page load, so the log covers both documents.
 function recordLifecycle(events) {
   for (const type of events) {
@@ -95,19 +53,9 @@ const CLICKED = { persisted: "persist: 2", plain: "load: 1" };
 const RESET = { persisted: "persist: 0", plain: "load: 0" };
 
 /** Checks the ViewTransition contract by navigating in a real browser. */
-export async function checkRuntimeNavigation(distDir, expect) {
-  const server = await serveStatic(distDir);
-  const browser = await launchBrowser().catch((error) => {
-    server.close();
-    throw error;
-  });
-  const origin = `http://127.0.0.1:${server.address().port}`;
-
-  async function withClickedPage(scenario) {
-    const context = await browser.newContext();
-    try {
-      const page = await context.newPage();
-      page.setDefaultTimeout(10_000);
+export async function checkRuntimeNavigation(browser, origin, expect) {
+  const withClickedPage = (scenario) =>
+    withPage(browser, {}, async (page) => {
       await page.addInitScript(recordLifecycle, LIFECYCLE);
       await page.goto(origin);
       await waitForHydration(page);
@@ -122,11 +70,8 @@ export async function checkRuntimeNavigation(distDir, expect) {
             "persist: 2"
       );
       await page.evaluate(() => sessionStorage.removeItem("lifecycle"));
-      return await scenario(page);
-    } finally {
-      await context.close();
-    }
-  }
+      return scenario(page);
+    });
 
   const waitForOtherPage = async (page) => {
     await page.waitForFunction(
@@ -244,30 +189,24 @@ export async function checkRuntimeNavigation(distDir, expect) {
       ];
     });
 
-  try {
-    const results = await Promise.all([
-      completed(),
-      superseded("astro:before-preparation"),
-      superseded("astro:after-preparation"),
-      fullPageLoad("preventDefault() on before-preparation", (page) =>
-        page.evaluate(() =>
-          document.addEventListener("astro:before-preparation", (event) =>
-            event.preventDefault()
-          )
+  const results = await Promise.all([
+    completed(),
+    superseded("astro:before-preparation"),
+    superseded("astro:after-preparation"),
+    fullPageLoad("preventDefault() on before-preparation", (page) =>
+      page.evaluate(() =>
+        document.addEventListener("astro:before-preparation", (event) =>
+          event.preventDefault()
         )
-      ),
-      fullPageLoad("a failed page fetch", (page) =>
-        page.route("**/other", (route) =>
-          route.request().resourceType() === "fetch"
-            ? route.abort()
-            : route.continue()
-        )
-      ),
-    ]);
-    for (const [name, condition] of results.flat()) expect(name, condition);
-  } finally {
-    await browser.close();
-    server.close();
-    server.closeAllConnections();
-  }
+      )
+    ),
+    fullPageLoad("a failed page fetch", (page) =>
+      page.route("**/other", (route) =>
+        route.request().resourceType() === "fetch"
+          ? route.abort()
+          : route.continue()
+      )
+    ),
+  ]);
+  for (const [name, condition] of results.flat()) expect(name, condition);
 }

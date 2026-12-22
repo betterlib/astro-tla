@@ -55,6 +55,56 @@
       ],
       "status": "model-checked, conformance-checked",
       "title": "View transition lifecycle order"
+    },
+    {
+      "bounds": "One request through sequence() with three middleware, each either awaiting next() or responding itself.",
+      "guarantees": [
+        "Middleware runs in the order passed to sequence(), and the code after await next() runs in the reverse order.",
+        "The page renders only when every middleware called next().",
+        "A middleware that returns a response without calling next() skips every later middleware and the page, while the earlier ones still run their code after await next()."
+      ],
+      "id": "middleware-order",
+      "model": "MiddlewareOrder",
+      "nonGuarantees": [
+        "Calling next() without awaiting it, calling it more than once, rewrites, and thrown errors are not modelled.",
+        "await next() resolves once the response exists; with streaming, components may still be rendering the body."
+      ],
+      "status": "model-checked, conformance-checked",
+      "title": "Middleware order"
+    },
+    {
+      "bounds": "Two identical calls to one action from client code; each request or response may be reordered or lost.",
+      "guarantees": [
+        "Identical calls are not merged: a double click runs the handler twice.",
+        "Each call runs the handler at most once; Astro does not retry it.",
+        "A call resolves only after its own handler run, and with that run's result, even when responses arrive out of order."
+      ],
+      "id": "action-submission",
+      "model": "ActionSubmission",
+      "nonGuarantees": [
+        "No guarantee that concurrent calls are handled or answered in the order they were made, or that their handlers do not overlap.",
+        "A rejected call does not tell whether the handler ran.",
+        "HTML form submissions and page reloads that repeat them are not modelled."
+      ],
+      "status": "model-checked, conformance-checked",
+      "title": "Action double submission"
+    },
+    {
+      "bounds": "One on-demand page with three async sibling components, each producing HTML or failing.",
+      "guarantees": [
+        "Component HTML arrives in document order, in whatever order the components settle.",
+        "A redirect returned by the page frontmatter is sent with no component HTML.",
+        "Once the page frontmatter finished, the status is final: a component that throws or returns a redirect breaks the stream off instead of changing the response."
+      ],
+      "id": "streaming-order",
+      "model": "StreamingOrder",
+      "nonGuarantees": [
+        "No guarantee about chunk boundaries or when the browser paints them.",
+        "Proxies, CDNs, and adapters that buffer the response are out of scope.",
+        "Nested components and slots are not modelled."
+      ],
+      "status": "model-checked, conformance-checked",
+      "title": "Streaming order"
     }
   ]
 }

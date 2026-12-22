@@ -104,6 +104,90 @@ const mutations = [
     from: `/\\ count' = Zero\n`,
     to: `/\\ count' = [count EXCEPT !["plain"] = 0]\n`,
   },
+  {
+    model: "MiddlewareOrder",
+    property: "EntersInOrder",
+    from: `entered' = Append(entered, i)`,
+    to: `entered' = Append(entered, Count + 1 - i)`,
+  },
+  {
+    model: "MiddlewareOrder",
+    property: "ExitsInReverse",
+    from: `entered[Len(entered) - Len(exited)])`,
+    to: `entered[Len(exited) + 1])`,
+  },
+  {
+    model: "MiddlewareOrder",
+    property: "PageNeedsEveryNext",
+    from: `/\\ Len(entered) = Count\n`,
+    to: ``,
+  },
+  {
+    model: "MiddlewareOrder",
+    property: "ResponseSkipsTheRest",
+    from: `IF behaviour[i] = "next" THEN "inward" ELSE "outward"`,
+    to: `IF i < Count THEN "inward" ELSE "outward"`,
+  },
+  {
+    model: "MiddlewareOrder",
+    property: "ExitsAfterInnerResponse",
+    from: `/\\ direction = "outward"\n`,
+    to: ``,
+  },
+  {
+    model: "ActionSubmission",
+    property: "AtMostOneRunPerCall",
+    from: `/\\ call[c] = "sent"\n`,
+    to: `/\\ call[c] \\in {"sent", "handled"}\n  /\\ runs[c] < 2\n`,
+  },
+  {
+    model: "ActionSubmission",
+    property: "ResolvesAfterItsRun",
+    from: `/\\ call[c] = "handled"\n`,
+    to: `/\\ call[c] \\in {"sent", "handled"}\n`,
+  },
+  {
+    model: "ActionSubmission",
+    property: "ReceivesOwnResult",
+    from: `![c] = returned[c]]`,
+    to: `![c] = total]`,
+  },
+  {
+    model: "ActionSubmission",
+    property: "IdenticalCallsBothRun",
+    from: `total' = total + 1\n`,
+    to: `total' = 1\n`,
+  },
+  {
+    model: "StreamingOrder",
+    property: "WritesInDocumentOrder",
+    from: `/\\ c = Len(written) + 1\n  /\\ c \\in settled\n  /\\ componentResult[c] = "html"`,
+    to: `/\\ Len(written) < Count\n  /\\ c \\in settled\n  /\\ componentResult[c] = "html"`,
+  },
+  {
+    model: "StreamingOrder",
+    property: "WritesOnlySettled",
+    from: `/\\ c \\in settled\n  /\\ componentResult[c] = "html"`,
+    to: `/\\ componentResult[c] = "html"`,
+  },
+  {
+    model: "StreamingOrder",
+    property: "RedirectSendsNoComponents",
+    from: `THEN "complete" ELSE "open"\n  /\\ UNCHANGED <<pageResult, componentResult, settled`,
+    to: `THEN "open" ELSE "open"\n  /\\ UNCHANGED <<pageResult, componentResult, settled`,
+  },
+  {
+    model: "StreamingOrder",
+    property: "CompleteMeansEveryComponent",
+    from: `stream' = "broken"`,
+    to: `stream' = "complete"`,
+  },
+  {
+    model: "StreamingOrder",
+    property: "StatusIsFinal",
+    from: `/\\ stream' = "broken"\n  /\\ UNCHANGED <<pageResult, componentResult, status,`,
+    to: `/\\ stream' = "broken"\n  /\\ status' = 302\n  /\\ UNCHANGED <<pageResult, componentResult,`,
+  },
 ];
 
 describe("model properties", () => {

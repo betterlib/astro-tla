@@ -1,0 +1,14 @@
+---
+const { name, waitFor, fail, state } = Astro.props;
+if (waitFor) await state.gates.waitFor(waitFor);
+else await Promise.resolve();
+// Lets the HTML before a failing component reach the client first.
+if (fail?.startsWith("component-")) await new Promise((resolve) => setTimeout(resolve, 100));
+if (fail === "component-throw") throw new Error("component failed on purpose");
+if (fail === "component-redirect") return Astro.redirect("/");
+state.settled += 1;
+const settled = state.settled;
+state.gates.open(name);
+---
+
+<p data-part={name} data-settled={settled}>{name}</p>

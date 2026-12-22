@@ -1,9 +1,16 @@
-import { execFileSync, spawn } from "node:child_process";
-import { createServer } from "node:net";
+import { execFileSync } from "node:child_process";
 import { readFile, readdir } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
+import { checkActionSubmission } from "./action-submission.mjs";
+import { withAdapterServer } from "./adapter-server.mjs";
+import { launchBrowser } from "./browser.mjs";
+import { checkIslandHydration } from "./island-hydration.mjs";
+import { checkMiddlewareOrder } from "./middleware-order.mjs";
 import { checkRuntimeNavigation } from "./runtime-navigation.mjs";
+import { checkServerIsland } from "./server-island.mjs";
+import { withStaticServer } from "./static-server.mjs";
+import { checkStreamingOrder } from "./streaming-order.mjs";
 
 const rootDir = path.dirname(
   fileURLToPath(new URL("../package.json", import.meta.url))
@@ -111,8 +118,6 @@ for (const event of [
   expect(`ClientRouter ships ${event}`, routerBundle.includes(event));
 }
 
-await checkRuntimeNavigation(path.join(fixtureDir, "dist"), expect);
-
 // ServerIsland contract: build the adapter fixture, serve it, and check
 // the shell, the fallback, and the deferred island response.
 const serverFixtureDir = path.join(rootDir, "conformance", "fixture-server");
@@ -141,61 +146,38 @@ expect(
 const islandUrl = shell.match(/fetch\(["']([^"']+\/[^"']*)["']/)?.[1];
 expect("server island shell fetches its island route", Boolean(islandUrl));
 
-async function freePort() {
-  const probe = createServer();
-  await new Promise((resolve) => probe.listen(0, "127.0.0.1", resolve));
-  const { port } = probe.address();
-  await new Promise((resolve) => probe.close(resolve));
-  return port;
-}
-
-if (islandUrl) {
-  const port = await freePort();
-  const server = spawn(
-    process.execPath,
-    [path.join(serverFixtureDir, "dist", "server", "entry.mjs")],
-    {
-      env: { ...process.env, HOST: "127.0.0.1", PORT: String(port) },
-      stdio: ["ignore", "ignore", "pipe"],
-    }
-  );
-  let serverStderr = "";
-  server.stderr.setEncoding("utf8");
-  server.stderr.on("data", (chunk) => (serverStderr += chunk));
-  try {
-    const base = `http://127.0.0.1:${port}`;
-    let response;
-    for (let attempt = 0; attempt < 50; attempt += 1) {
-      if (server.exitCode !== null) {
-        throw new Error(
-          `server island fixture exited with code ${server.exitCode}\n${serverStderr}`
-        );
-      }
-      try {
-        response = await fetch(`${base}${islandUrl}`, {
+const browser = await launchBrowser();
+try {
+  await withStaticServer(path.join(fixtureDir, "dist"), async (origin) => {
+    await checkIslandHydration(browser, origin, expect);
+    await checkRuntimeNavigation(browser, origin, expect);
+  });
+  await withAdapterServer(
+    path.join(serverFixtureDir, "dist", "server", "entry.mjs"),
+    async (origin) => {
+      if (islandUrl) {
+        const response = await fetch(`${origin}${islandUrl}`, {
           headers: { cookie: "name=senpai" },
         });
-        break;
-      } catch {
-        await new Promise((resolve) => setTimeout(resolve, 100));
+        const islandHtml = await response.text();
+        expect(
+          "server island route renders personalised content on demand",
+          response.status === 200 &&
+            (response.headers.get("content-type") ?? "").includes(
+              "text/html"
+            ) &&
+            islandHtml.includes('data-greeting="personalised"') &&
+            islandHtml.includes("Hello, senpai!")
+        );
       }
+      await checkServerIsland(browser, origin, expect);
+      await checkMiddlewareOrder(origin, expect);
+      await checkActionSubmission(browser, origin, expect);
+      await checkStreamingOrder(origin, expect);
     }
-    if (!response) {
-      throw new Error(
-        `server island fixture did not answer on port ${port} within 5s\n${serverStderr}`
-      );
-    }
-    const islandHtml = await response.text();
-    expect(
-      "server island route renders personalised content on demand",
-      response.status === 200 &&
-        (response.headers.get("content-type") ?? "").includes("text/html") &&
-        islandHtml.includes('data-greeting="personalised"') &&
-        islandHtml.includes("Hello, senpai!")
-    );
-  } finally {
-    server.kill();
-  }
+  );
+} finally {
+  await browser.close();
 }
 
 if (failures > 0) {

@@ -1,0 +1,23 @@
+---
+import Part from "../components/Part.astro";
+import { createGates } from "../lib/gates.js";
+
+export const prerender = false;
+
+const mode = Astro.url.searchParams.get("mode");
+if (mode === "page-redirect") return Astro.redirect("/");
+const reversed = mode === "reversed";
+const state = { gates: createGates(), settled: 0 };
+---
+
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>astro-tla streaming fixture</title>
+  </head>
+  <body>
+    <Part name="first" waitFor={reversed && "second"} state={state} />
+    <Part name="second" waitFor={reversed && "third"} fail={mode} state={state} />
+    <Part name="third" state={state} />
+  </body>
+</html>

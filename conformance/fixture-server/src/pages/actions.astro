@@ -1,0 +1,16 @@
+---
+export const prerender = false;
+---
+
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>astro-tla actions fixture</title>
+  </head>
+  <body>
+    <script>
+      import { actions } from "astro:actions";
+      Object.assign(window, { actions });
+    </script>
+  </body>
+</html>
