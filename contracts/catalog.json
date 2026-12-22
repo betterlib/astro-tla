@@ -6,8 +6,8 @@
       "guarantees": [
         "An island with no client directive never hydrates and ships no component JavaScript.",
         "Hydration happens only after the directive trigger fires: page load for client:load and client:only, idle for client:idle, visibility for client:visible, media match for client:media.",
-        "client:only ships no server-rendered HTML for the island.",
-        "A click before hydration is not handled by the island; the same click after hydration is."
+        "client:only ships no server-rendered HTML for the island, so its component is absent from the page until it hydrates.",
+        "A click before hydration is not handled by the island; every click after hydration is."
       ],
       "id": "island-hydration",
       "model": "IslandHydration",
