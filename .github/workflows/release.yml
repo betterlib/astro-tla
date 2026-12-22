@@ -39,11 +39,10 @@ jobs:
           node-version: "24"
       - id: version
         env:
-          PACKAGE_MANAGER: ${{ steps.install.outputs.manager }}
           VERSION: ${{ inputs.version }}
           PREID: ${{ inputs.preid }}
           DIST_TAG: ${{ inputs.dist_tag }}
-        run: '"$PACKAGE_MANAGER" run release:version'
+        run: npm run release:version
       - id: prepare
         env:
           TAG: ${{ steps.version.outputs.tag }}
@@ -54,12 +53,8 @@ jobs:
         uses: ./.github/actions/install
         with:
           node-version: "24"
-      - env:
-          PACKAGE_MANAGER: ${{ steps.retry-install.outputs.manager || steps.install.outputs.manager }}
-        run: bash scripts/check.sh
-      - env:
-          PACKAGE_MANAGER: ${{ steps.retry-install.outputs.manager || steps.install.outputs.manager }}
-        run: '"$PACKAGE_MANAGER" run build'
+      - run: bash scripts/check.sh
+      - run: npm run build
       - if: steps.version.outputs.retry == 'false'
         env:
           TAG: ${{ steps.version.outputs.tag }}

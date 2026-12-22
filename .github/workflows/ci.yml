@@ -24,13 +24,7 @@ jobs:
         uses: ./.github/actions/install
         with:
           node-version: ${{ matrix.node-version }}
-      - env:
-          PACKAGE_MANAGER: ${{ steps.install.outputs.manager }}
-        run: bash scripts/check.sh
-      - env:
-          PACKAGE_MANAGER: ${{ steps.install.outputs.manager }}
-        run: '"$PACKAGE_MANAGER" run build'
+      - run: bash scripts/check.sh
+      - run: npm run build
       - if: matrix.node-version == 24
-        env:
-          PACKAGE_MANAGER: ${{ steps.install.outputs.manager }}
-        run: '"$PACKAGE_MANAGER" run test:template'
+        run: npm run test:template
