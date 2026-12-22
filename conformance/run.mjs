@@ -1,4 +1,5 @@
-import { execFileSync } from "node:child_process";
+import { execFileSync, spawn } from "node:child_process";
+import { createServer } from "node:net";
 import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
@@ -81,6 +82,79 @@ expect(
   "no directive ships plain HTML with no astro-island",
   !none.includes("<astro-island") && none.includes("<button")
 );
+
+// ServerIsland contract: build the adapter fixture, serve it, and check
+// the shell, the fallback, and the deferred island response.
+const serverFixtureDir = path.join(rootDir, "conformance", "fixture-server");
+execFileSync(process.execPath, [astroBin, "build"], {
+  cwd: serverFixtureDir,
+  stdio: "inherit",
+});
+
+const shell = await readFile(
+  path.join(serverFixtureDir, "dist", "client", "index.html"),
+  "utf8"
+);
+expect(
+  "server island shell ships fallback content",
+  shell.includes('data-greeting="fallback"')
+);
+expect(
+  "server island shell contains no personalised content",
+  !shell.includes('data-greeting="personalised"')
+);
+expect(
+  "server island swap is guarded on a successful HTML response",
+  shell.includes("r.status !== 200")
+);
+
+const islandUrl = shell.match(/fetch\("([^"]+\/[^"]*)"/)?.[1];
+expect("server island shell fetches its island route", Boolean(islandUrl));
+
+async function freePort() {
+  const probe = createServer();
+  await new Promise((resolve) => probe.listen(0, "127.0.0.1", resolve));
+  const { port } = probe.address();
+  await new Promise((resolve) => probe.close(resolve));
+  return port;
+}
+
+if (islandUrl) {
+  const port = await freePort();
+  const server = spawn(
+    process.execPath,
+    [path.join(serverFixtureDir, "dist", "server", "entry.mjs")],
+    {
+      env: { ...process.env, HOST: "127.0.0.1", PORT: String(port) },
+      stdio: "ignore",
+    }
+  );
+  try {
+    const base = `http://127.0.0.1:${port}`;
+    let response;
+    for (let attempt = 0; attempt < 50; attempt += 1) {
+      try {
+        response = await fetch(`${base}${islandUrl}`, {
+          headers: { cookie: "name=senpai" },
+        });
+        break;
+      } catch {
+        await new Promise((resolve) => setTimeout(resolve, 100));
+      }
+    }
+    if (!response) throw new Error("server island fixture did not start");
+    const islandHtml = await response.text();
+    expect(
+      "server island route renders personalised content on demand",
+      response.status === 200 &&
+        (response.headers.get("content-type") ?? "").includes("text/html") &&
+        islandHtml.includes('data-greeting="personalised"') &&
+        islandHtml.includes("Hello, senpai!")
+    );
+  } finally {
+    server.kill();
+  }
+}
 
 if (failures > 0) {
   console.error(`conformance: ${failures} failure(s)`);

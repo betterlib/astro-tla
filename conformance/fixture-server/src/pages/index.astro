@@ -1,0 +1,15 @@
+---
+import Greeting from "../components/Greeting.astro";
+---
+
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>astro-tla server island fixture</title>
+  </head>
+  <body>
+    <Greeting server:defer>
+      <p slot="fallback" data-greeting="fallback">Hello!</p>
+    </Greeting>
+  </body>
+</html>

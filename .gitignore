@@ -10,3 +10,5 @@ coverage/
 
 conformance/fixture/dist/
 conformance/fixture/.astro/
+conformance/fixture-server/dist/
+conformance/fixture-server/.astro/

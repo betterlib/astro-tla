@@ -83,6 +83,7 @@
     }
   },
   "devDependencies": {
+    "@astrojs/node": "11.2.2",
     "@astrojs/react": "7.1.11",
     "@eslint/js": "^10.0.1",
     "@types/node": "^22.20.8",

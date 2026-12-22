@@ -32,7 +32,7 @@
         "No bound on fetch latency or retry policy.",
         "Cache headers and CDN behaviour are out of scope."
       ],
-      "status": "model-checked, conformance pending",
+      "status": "model-checked, conformance-checked",
       "title": "Server island fallback and swap"
     },
     {

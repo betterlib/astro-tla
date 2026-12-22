@@ -1,0 +1,5 @@
+---
+const name = Astro.cookies.get("name")?.value ?? "friend";
+---
+
+<p data-greeting="personalised">Hello, {name}!</p>
