@@ -39,7 +39,7 @@ const results = await checkAll();
 ## Requirements
 
 - Node.js >= 22
-- Astro ^7.0.0 as an optional peer, for conformance checks against your version
+- Astro ^5.0.0 || ^6.0.0 || ^7.0.0 as an optional peer. The modelled features (island directives, server islands, ClientRouter) are stable since Astro 5.0, and conformance passes against 5.18.2, 6.4.8, and the pinned 7.5.3
 
 ## What this is
 

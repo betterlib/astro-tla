@@ -75,7 +75,7 @@
     "everystate": "^0.4.13"
   },
   "peerDependencies": {
-    "astro": "^7.0.0"
+    "astro": "^5.0.0 || ^6.0.0 || ^7.0.0"
   },
   "peerDependenciesMeta": {
     "astro": {
