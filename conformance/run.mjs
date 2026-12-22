@@ -3,6 +3,7 @@ import { createServer } from "node:net";
 import { readFile, readdir } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
+import { checkRuntimeNavigation } from "./runtime-navigation.mjs";
 
 const rootDir = path.dirname(
   fileURLToPath(new URL("../package.json", import.meta.url))
@@ -109,6 +110,8 @@ for (const event of [
 ]) {
   expect(`ClientRouter ships ${event}`, routerBundle.includes(event));
 }
+
+await checkRuntimeNavigation(path.join(fixtureDir, "dist"), expect);
 
 // ServerIsland contract: build the adapter fixture, serve it, and check
 // the shell, the fallback, and the deferred island response.

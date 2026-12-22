@@ -10,6 +10,7 @@ import { ClientRouter } from 'astro:transitions';
     <ClientRouter />
   </head>
   <body>
+    <section data-case="load"><Counter label="load" client:load /></section>
     <section data-case="persist"><Counter label="persist" client:load transition:persist="counter" /></section>
     <a href="/">home</a>
   </body>

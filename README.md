@@ -45,7 +45,7 @@ const results = await checkAll();
 
 - **Bounded TLA+ models** in `models/`. Each model explores every interleaving of the relevant events within a stated bound, checked with [everystate](https://github.com/mattzcarey/everystate).
 - **Public contracts** in `contracts/catalog.json`. Each contract says what it guarantees, what it does not guarantee, and the bound the model was checked at.
-- **Conformance checks** in `conformance/` (repository only, not in the npm package). Fixture Astro projects pinned to a specific Astro version (currently 7.5.3) are built, served where needed, and their output compared against the model assumptions: island directives and persist ids from build output, and the server island shell, fallback, and deferred response from a running adapter server.
+- **Conformance checks** in `conformance/` (repository only, not in the npm package). Fixture Astro projects pinned to a specific Astro version (currently 7.5.3) are built, served where needed, and their output compared against the model assumptions: island directives and persist ids from build output, view transition order, cancellation, and island state from navigating in a headless browser, and the server island shell, fallback, and deferred response from a running adapter server.
 
 A passing model check proves the property inside the stated bound. It does not prove Astro as a whole, and each contract lists its non-guarantees explicitly.
 
@@ -65,7 +65,7 @@ Contributions are welcome! See [CONTRIBUTING.md](./CONTRIBUTING.md) for details.
 npm install
 npm run build
 npm run check:models  # model-check every contract
-npm run conformance   # build and serve the fixtures with the pinned Astro
+npm run conformance   # build and serve the fixtures with the pinned Astro (needs Chrome or Edge)
 npm test
 ```
 

@@ -7,6 +7,7 @@ If anything here is unclear, opening an issue to ask is welcome.
 ## Getting set up
 
 Use Node.js 22.18 or newer in the 22.x line, or 24.11 or newer in the 24.x line.
+The conformance checks drive an installed Google Chrome or Microsoft Edge.
 Then install the dependencies:
 
 ```sh
@@ -30,7 +31,7 @@ This repository uses npm. Commit package-lock.json with dependency changes. Depe
 | `npm run check` | Format and lint, writing the fixes (Prettier + ESLint) |
 | `npm run ci` | The same checks without writing, what CI runs |
 | `npm run check:models` | Model-check every contract (needs `npm run build` first) |
-| `npm run conformance` | Build and serve the fixtures with the pinned Astro and compare output |
+| `npm run conformance` | Build and serve the fixtures with the pinned Astro and compare output (needs Chrome or Edge) |
 | `npm run verify` | Everything CI and the release workflow run, in order |
 
 Before opening a pull request, make sure the full set passes:
