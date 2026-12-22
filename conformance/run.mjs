@@ -7,9 +7,36 @@ const rootDir = path.dirname(
   fileURLToPath(new URL("../package.json", import.meta.url))
 );
 const fixtureDir = path.join(rootDir, "conformance", "fixture");
-const astroBin = path.join(rootDir, "node_modules", ".bin", "astro");
+const astroBin = path.join(
+  rootDir,
+  "node_modules",
+  "astro",
+  "bin",
+  "astro.mjs"
+);
 
-execFileSync(astroBin, ["build"], { cwd: fixtureDir, stdio: "inherit" });
+// The fixture must build with the Astro version the contracts pin.
+const catalog = JSON.parse(
+  await readFile(path.join(rootDir, "contracts", "catalog.json"), "utf8")
+);
+const installed = JSON.parse(
+  await readFile(
+    path.join(rootDir, "node_modules", "astro", "package.json"),
+    "utf8"
+  )
+);
+if (installed.version !== catalog.astroPin) {
+  console.error(
+    `conformance: installed astro ${installed.version} != pinned ${catalog.astroPin}`
+  );
+  process.exit(1);
+}
+console.log(`conformance: astro ${installed.version} (pinned)`);
+
+execFileSync(process.execPath, [astroBin, "build"], {
+  cwd: fixtureDir,
+  stdio: "inherit",
+});
 
 const html = await readFile(
   path.join(fixtureDir, "dist", "index.html"),
@@ -31,7 +58,7 @@ function expect(name, condition) {
 }
 
 // IslandHydration contract, checked against the pinned Astro build output.
-for (const directive of ["load", "idle", "visible"]) {
+for (const directive of ["load", "idle", "visible", "media"]) {
   const part = section(directive);
   expect(
     `client:${directive} ships an astro-island with ssr HTML`,
