@@ -1,20 +1,33 @@
 {
-  "name": "npm-eslint-prettier-ts",
-  "version": "0.0.0",
-  "private": true,
-  "description": "<package-description>",
-  "keywords": [],
-  "homepage": "<package-git>#readme",
+  "name": "astro-tla",
+  "version": "0.1.0",
+  "description": "Bounded TLA+ models, public contracts, and conformance checks for Astro behaviour.",
+  "keywords": [
+    "astro",
+    "tla+",
+    "tlaplus",
+    "formal-verification",
+    "model-checking",
+    "conformance",
+    "islands",
+    "hydration",
+    "server-islands",
+    "view-transitions"
+  ],
+  "homepage": "https://github.com/betterlib/astro-tla#readme",
   "bugs": {
-    "url": "<package-git>/issues"
+    "url": "https://github.com/betterlib/astro-tla/issues"
   },
   "repository": {
     "type": "git",
-    "url": "git+<package-git>.git"
+    "url": "git+https://github.com/betterlib/astro-tla.git"
   },
-  "license": "<package-license>",
-  "author": "<package-author>",
+  "license": "MIT",
+  "author": "otoneko.",
   "type": "module",
+  "bin": {
+    "astro-tla": "./dist/cli.mjs"
+  },
   "main": "dist/index.cjs",
   "module": "dist/index.mjs",
   "types": "dist/index.d.mts",
@@ -26,17 +39,24 @@
       },
       "import": "./dist/index.mjs",
       "require": "./dist/index.cjs"
-    }
+    },
+    "./contracts.json": "./contracts/catalog.json",
+    "./models/*": "./models/*",
+    "./package.json": "./package.json"
   },
   "files": [
-    "dist"
+    "dist",
+    "models",
+    "contracts",
+    "skills"
   ],
   "engines": {
     "node": ">=22"
   },
   "scripts": {
-    "setup": "node scripts/setup.js",
     "build": "tsdown",
+    "check:models": "node dist/cli.mjs check",
+    "conformance": "node conformance/run.mjs",
     "test": "vitest run",
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage",
@@ -48,21 +68,37 @@
     "check": "prettier --write . && eslint --fix .",
     "ci": "prettier --check . && eslint .",
     "prepublishOnly": "npm run build",
-    "test:template": "node --test scripts/setup.test.js scripts/release/next-version.test.js",
+    "test:template": "node --test scripts/release/next-version.test.js",
     "release:version": "node scripts/release/next-version.js"
   },
+  "dependencies": {
+    "everystate": "^0.4.13"
+  },
+  "peerDependencies": {
+    "astro": "^7.0.0"
+  },
+  "peerDependenciesMeta": {
+    "astro": {
+      "optional": true
+    }
+  },
   "devDependencies": {
+    "@astrojs/react": "7.1.11",
     "@eslint/js": "^10.0.1",
-    "@types/node": "^22.20.5",
-    "@vitest/coverage-v8": "^5.1.0",
-    "eslint": "^10.15.0",
-    "eslint-config-prettier": "^10.1.8",
-    "globals": "^17.14.0",
-    "prettier": "^3.10.1",
+    "@types/node": "^22.20.8",
+    "@types/react": "^19.3.4",
+    "@vitest/coverage-v8": "^5.1.2",
+    "astro": "7.5.3",
+    "eslint": "^10.17.0",
+    "eslint-config-prettier": "^10.2.0",
+    "globals": "^17.15.1",
+    "prettier": "^3.10.3",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
     "semver": "^7.8.6",
-    "tsdown": "^0.23.7",
+    "tsdown": "^0.23.11",
     "typescript": "^6.0.3",
-    "typescript-eslint": "^8.73.0",
-    "vitest": "^5.1.0"
+    "typescript-eslint": "^8.77.0",
+    "vitest": "^5.1.2"
   }
 }
