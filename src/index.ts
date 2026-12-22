@@ -1,7 +1,10 @@
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { check } from "everystate";
+import { checkSource } from "./check-source.js";
+import type { ModelCheck } from "./check-source.js";
+
+export type { ModelCheck, TraceStep } from "./check-source.js";
 
 const rootDir = path.dirname(
   fileURLToPath(new URL("../package.json", import.meta.url))
@@ -20,20 +23,6 @@ export interface Contract {
 export interface Catalog {
   astroPin: string;
   contracts: Contract[];
-}
-
-export interface ModelCheck {
-  model: string;
-  status: string;
-  ok: boolean;
-  /** Name of the violated invariant or property, when one failed. */
-  name?: string;
-  message?: string;
-  generated: number;
-  distinct: number;
-  depth: number;
-  /** Action names along the counterexample trace, when one was found. */
-  trace?: string[];
 }
 
 export interface ModelResult extends ModelCheck {
@@ -58,22 +47,7 @@ export async function checkModel(modelName: string): Promise<ModelCheck> {
     readFile(path.join(rootDir, "models", `${modelName}.tla`), "utf8"),
     readFile(path.join(rootDir, "models", `${modelName}.cfg`), "utf8"),
   ]);
-  const { result } = check({
-    root: modelName,
-    modules: { [modelName]: source },
-    config,
-  });
-  return {
-    model: modelName,
-    status: result.status,
-    ok: result.status === "ok",
-    name: result.name,
-    message: result.message,
-    generated: result.generated,
-    distinct: result.distinct,
-    depth: result.depth,
-    trace: result.trace?.map((step) => step.action?.name ?? "(init)"),
-  };
+  return checkSource(modelName, source, config);
 }
 
 export async function checkAll(): Promise<ModelResult[]> {

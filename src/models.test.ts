@@ -1,6 +1,6 @@
 import { readFile } from "node:fs/promises";
-import { check } from "everystate";
 import { describe, expect, it } from "vitest";
+import { checkSource } from "./check-source.js";
 import { loadCatalog } from "./index.js";
 
 const readModel = (file: string) =>
@@ -112,11 +112,11 @@ describe("model properties", () => {
     async ({ model, property, from, to }) => {
       const source = await readModel(`${model}.tla`);
       expect(source.split(from).length - 1, "mutation target count").toBe(1);
-      const { result } = check({
-        root: model,
-        modules: { [model]: source.replace(from, () => to) },
-        config: await readModel(`${model}.cfg`),
-      });
+      const result = checkSource(
+        model,
+        source.replace(from, () => to),
+        await readModel(`${model}.cfg`)
+      );
       expect(result.name, result.message ?? result.status).toBe(property);
     }
   );

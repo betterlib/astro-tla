@@ -1,5 +1,5 @@
 import { checkAll, loadCatalog } from "./index.js";
-import type { Contract } from "./index.js";
+import type { Contract, ModelResult, TraceStep } from "./index.js";
 
 export interface CliIo {
   out: (line: string) => void;
@@ -24,6 +24,35 @@ function printContract(contract: Contract, io: CliIo): void {
   for (const line of contract.nonGuarantees) {
     io.out(`  does not guarantee: ${line}`);
   }
+}
+
+function formatTrace(trace: TraceStep[]): string[] {
+  return trace.flatMap(({ action, state }, index) => {
+    const previous = trace[index - 1]?.state;
+    const changed = Object.entries(state).filter(
+      ([name, value]) => previous?.[name] !== value
+    );
+    return [
+      `    ${index + 1}. ${action ?? "(init)"}`,
+      ...changed.map(([name, value]) => `         ${name} = ${value}`),
+    ];
+  });
+}
+
+export function formatResult(result: ModelResult): string[] {
+  const { contract, model, status, ok, distinct, depth } = result;
+  const summary =
+    `${ok ? "ok  " : "FAIL"} ${model} (${contract}) status=${status} ` +
+    `distinct=${distinct} depth=${depth}`;
+  if (ok) return [summary];
+  return [
+    summary,
+    ...(result.name ? [`  violated: ${result.name}`] : []),
+    ...(result.message ? [`  ${result.message}`] : []),
+    ...(result.trace?.length
+      ? ["  trace (changed variables only):", ...formatTrace(result.trace)]
+      : []),
+  ];
 }
 
 export async function runCli(args: string[], io: CliIo): Promise<number> {
@@ -71,23 +100,10 @@ export async function runCli(args: string[], io: CliIo): Promise<number> {
       return 2;
     }
     const results = await checkAll();
-    let failed = false;
     for (const result of results) {
-      const { contract, model, status, ok } = result;
-      if (!ok) failed = true;
-      io.out(
-        `${ok ? "ok  " : "FAIL"} ${model} (${contract}) status=${status} ` +
-          `distinct=${result.distinct} depth=${result.depth}`
-      );
-      if (!ok) {
-        if (result.name) io.out(`  violated: ${result.name}`);
-        if (result.message) io.out(`  ${result.message}`);
-        if (result.trace?.length) {
-          io.out(`  trace: ${result.trace.join(" -> ")}`);
-        }
-      }
+      for (const line of formatResult(result)) io.out(line);
     }
-    return failed ? 1 : 0;
+    return results.every(({ ok }) => ok) ? 0 : 1;
   }
 
   io.err(`unknown command: ${command}\n${USAGE}`);

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { runCli } from "./cli-core.js";
+import { formatResult, runCli } from "./cli-core.js";
 
 function capture() {
   const out: string[] = [];
@@ -65,5 +65,36 @@ describe("runCli", () => {
     const { io, out } = capture();
     expect(await runCli(["check"], io)).toBe(0);
     expect(out.join("\n")).toContain("IslandHydration");
+  });
+});
+
+describe("formatResult", () => {
+  it("prints a counterexample with the variables each step changed", () => {
+    const lines = formatResult({
+      contract: "counter",
+      model: "Counter",
+      status: "invariant",
+      ok: false,
+      name: "Small",
+      message: "Invariant Small is violated.",
+      generated: 2,
+      distinct: 2,
+      depth: 2,
+      trace: [
+        { action: null, state: { count: "0", limit: "5" } },
+        { action: "Increment", state: { count: "1", limit: "5" } },
+      ],
+    });
+    expect(lines).toEqual([
+      "FAIL Counter (counter) status=invariant distinct=2 depth=2",
+      "  violated: Small",
+      "  Invariant Small is violated.",
+      "  trace (changed variables only):",
+      "    1. (init)",
+      "         count = 0",
+      "         limit = 5",
+      "    2. Increment",
+      "         count = 1",
+    ]);
   });
 });
