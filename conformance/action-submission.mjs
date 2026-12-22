@@ -5,10 +5,8 @@ export async function checkActionSubmission(browser, origin, expect) {
   await withPage(browser, {}, async (page) => {
     await page.goto(`${origin}/actions`);
     await page.waitForFunction(() => "actions" in window);
-    // Astro 5 treats a call without an argument as a form post, which its
-    // origin check rejects for the 127.0.0.1 host used here.
     const countRuns = () =>
-      page.evaluate(async () => (await window.actions.countRuns({})).data);
+      page.evaluate(async () => (await window.actions.countRuns()).data);
 
     const double = await page.evaluate(() =>
       Promise.all([
@@ -44,7 +42,7 @@ export async function checkActionSubmission(browser, origin, expect) {
       await route.abort();
     });
     const outcome = await page.evaluate(() =>
-      window.actions.record({}).then(
+      window.actions.record().then(
         () => "resolved",
         () => "rejected"
       )
