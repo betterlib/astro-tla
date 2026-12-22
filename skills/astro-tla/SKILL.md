@@ -18,7 +18,7 @@ Bounded TLA+ models, public contracts, and conformance checks for Astro behaviou
 
 - `island-hydration`: hydration only after the directive trigger fires; no directive means no hydration; `client:only` ships no server-rendered HTML; clicks before hydration are not handled by the island, and every click after it is.
 - `server-island`: the cached shell holds fallback content only; a visitor never sees another visitor's island content; the island becomes visible only after a successful render; fallback stays visible until the swap.
-- `view-transition`: lifecycle events fire in order; the swap happens only after preparation; an aborted navigation never swaps and leaves island state untouched; a persisted island keeps its state across the swap while a plain island is recreated.
+- `view-transition`: lifecycle events fire in order; the swap happens only after preparation; a superseded navigation never swaps and leaves island state untouched; `preventDefault()` on before-preparation causes a full page load that resets every island, persisted ones included; a persisted island keeps its state across the swap while a plain island is recreated.
 
 ## Limits
 

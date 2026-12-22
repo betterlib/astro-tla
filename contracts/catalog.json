@@ -37,18 +37,19 @@
       "title": "Server island fallback and swap"
     },
     {
-      "bounds": "One navigation, one persisted island, one plain island.",
+      "bounds": "One navigation, one persisted island with a match on the new page, one plain island; at most 2 clicks per island.",
       "guarantees": [
         "Lifecycle events fire in order: before-preparation, after-preparation, before-swap, after-swap, page-load.",
         "The swap happens only after preparation finished.",
-        "A navigation aborted during preparation never swaps and leaves island state untouched.",
+        "A navigation superseded by a newer one during preparation never swaps and leaves island state untouched.",
+        "Calling preventDefault() on before-preparation, or failing to fetch the page, falls back to a full page load, which resets every island, persisted ones included.",
         "A persisted island keeps its state across the swap; a plain island is recreated with fresh state."
       ],
       "id": "view-transition",
       "model": "ViewTransition",
       "nonGuarantees": [
         "Animation timing and browser view-transition support are out of scope.",
-        "Conformance checks build output only; runtime navigation is not exercised.",
+        "Conformance checks build output only; runtime navigation is not exercised. The event order and cancellation behaviour are modelled from Astro's router source.",
         "Persisted island state identity across multiple navigations is not yet modelled."
       ],
       "status": "model-checked, conformance-checked",
