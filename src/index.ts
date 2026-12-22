@@ -22,11 +22,22 @@ export interface Catalog {
   contracts: Contract[];
 }
 
-export interface ModelResult {
-  contract: string;
+export interface ModelCheck {
   model: string;
   status: string;
   ok: boolean;
+  /** Name of the violated invariant or property, when one failed. */
+  name?: string;
+  message?: string;
+  generated: number;
+  distinct: number;
+  depth: number;
+  /** Action names along the counterexample trace, when one was found. */
+  trace?: string[];
+}
+
+export interface ModelResult extends ModelCheck {
+  contract: string;
 }
 
 export async function loadCatalog(): Promise<Catalog> {
@@ -37,7 +48,12 @@ export async function loadCatalog(): Promise<Catalog> {
   return JSON.parse(text) as Catalog;
 }
 
-export async function checkModel(modelName: string): Promise<string> {
+const MODEL_NAME = /^[A-Za-z][A-Za-z0-9]*$/;
+
+export async function checkModel(modelName: string): Promise<ModelCheck> {
+  if (!MODEL_NAME.test(modelName)) {
+    throw new Error(`invalid model name: ${modelName}`);
+  }
   const [source, config] = await Promise.all([
     readFile(path.join(rootDir, "models", `${modelName}.tla`), "utf8"),
     readFile(path.join(rootDir, "models", `${modelName}.cfg`), "utf8"),
@@ -47,20 +63,25 @@ export async function checkModel(modelName: string): Promise<string> {
     modules: { [modelName]: source },
     config,
   });
-  return result.status;
+  return {
+    model: modelName,
+    status: result.status,
+    ok: result.status === "ok",
+    name: result.name,
+    message: result.message,
+    generated: result.generated,
+    distinct: result.distinct,
+    depth: result.depth,
+    trace: result.trace?.map((step) => step.action?.name ?? "(init)"),
+  };
 }
 
 export async function checkAll(): Promise<ModelResult[]> {
   const catalog = await loadCatalog();
   const results: ModelResult[] = [];
   for (const contract of catalog.contracts) {
-    const status = await checkModel(contract.model);
-    results.push({
-      contract: contract.id,
-      model: contract.model,
-      status,
-      ok: status === "ok" || status === "success",
-    });
+    const detail = await checkModel(contract.model);
+    results.push({ contract: contract.id, ...detail });
   }
   return results;
 }

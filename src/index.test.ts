@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { checkAll, loadCatalog } from "./index.js";
+import { checkAll, checkModel, loadCatalog } from "./index.js";
 
 describe("catalog", () => {
   it("lists contracts with bounds and non-guarantees", async () => {
@@ -17,6 +17,16 @@ describe("models", () => {
     const results = await checkAll();
     for (const result of results) {
       expect(result.ok, `${result.model}: ${result.status}`).toBe(true);
+      expect(result.distinct).toBeGreaterThan(0);
     }
+  });
+});
+
+describe("checkModel", () => {
+  it("rejects model names that are not plain identifiers", async () => {
+    await expect(checkModel("../package")).rejects.toThrow(
+      "invalid model name"
+    );
+    await expect(checkModel("")).rejects.toThrow("invalid model name");
   });
 });

@@ -37,11 +37,20 @@ async function main(): Promise<void> {
   } else if (command === "check") {
     const results = await checkAll();
     let failed = false;
-    for (const { contract, model, status, ok } of results) {
+    for (const result of results) {
+      const { contract, model, status, ok } = result;
       if (!ok) failed = true;
       console.log(
-        `${ok ? "ok  " : "FAIL"} ${model} (${contract}) status=${status}`
+        `${ok ? "ok  " : "FAIL"} ${model} (${contract}) status=${status} ` +
+          `distinct=${result.distinct} depth=${result.depth}`
       );
+      if (!ok) {
+        if (result.name) console.log(`  violated: ${result.name}`);
+        if (result.message) console.log(`  ${result.message}`);
+        if (result.trace?.length) {
+          console.log(`  trace: ${result.trace.join(" -> ")}`);
+        }
+      }
     }
     process.exit(failed ? 1 : 0);
   } else {
