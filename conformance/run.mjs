@@ -5,6 +5,7 @@ import path from "node:path";
 import { checkActionSubmission } from "./action-submission.mjs";
 import { withAdapterServer } from "./adapter-server.mjs";
 import { launchBrowser } from "./browser.mjs";
+import { checkFormSubmission } from "./form-submission.mjs";
 import { checkIslandHydration } from "./island-hydration.mjs";
 import { checkMiddleware } from "./middleware.mjs";
 import { checkRuntimeNavigation } from "./runtime-navigation.mjs";
@@ -173,6 +174,7 @@ try {
       await checkServerIsland(browser, origin, expect);
       await checkMiddleware(origin, expect);
       await checkActionSubmission(browser, origin, expect);
+      await checkFormSubmission(browser, origin, expect);
       await checkStreamingOrder(origin, expect);
     }
   );

@@ -24,6 +24,7 @@ Bounded TLA+ models, public contracts, and conformance checks for Astro behaviou
 - `middleware-error`: when the page throws, every middleware runs a second time for `500.astro`, and the code after `await next()` is skipped; catch the error in middleware to prevent both.
 - `middleware-rewrite`: `next(path)` continues with the remaining middleware; `context.rewrite(path)` runs all middleware again from the first, so guard against rewriting twice.
 - `action-submission`: identical calls each run the handler, so a double click runs it twice; each call gets its own result; a rejected call may still have run.
+- `form-submission`: reloading an answered form post runs the handler again unless the page redirects after success or uses the ClientRouter; a submission whose response was lost or replaced may still have run.
 - `streaming-order`: component HTML arrives in document order; the status is final once the page frontmatter finished, so redirect there and not in a component.
 
 ## Limits

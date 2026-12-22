@@ -137,10 +137,29 @@
       "nonGuarantees": [
         "No guarantee that concurrent calls are handled or answered in the order they were made, or that their handlers do not overlap.",
         "A rejected call does not tell whether the handler ran.",
-        "HTML form submissions and page reloads that repeat them are not modelled."
+        "HTML form submissions are covered by form-submission."
       ],
       "status": "model-checked, conformance-checked",
       "title": "Action double submission"
+    },
+    {
+      "bounds": "One HTML form posting to an action, submitted at most twice and reloaded once; the page renders the answer, redirects after success, or uses the ClientRouter.",
+      "guarantees": [
+        "Reloading a page that rendered the answer to a form post sends the form again and runs the handler again.",
+        "After a redirect that follows a successful action, or with the ClientRouter, a reload does not run the handler again.",
+        "Submitting again before the answer arrives sends a second request; the page shows only the latest result.",
+        "After a redirect the page cannot read the result with Astro.getActionResult().",
+        "With the ClientRouter, a reload or a lost response shows the page without the result, and the lost submission is not sent again."
+      ],
+      "id": "form-submission",
+      "model": "FormSubmission",
+      "nonGuarantees": [
+        "A submission replaced by a newer one, or whose response was lost, may still have run its handler.",
+        "Browsers may ask before sending a form again on reload; a user who declines keeps the old page.",
+        "Going back to an answered form post, and a lost response without the ClientRouter, are not modelled."
+      ],
+      "status": "model-checked, conformance-checked",
+      "title": "Form action submission and reload"
     },
     {
       "bounds": "One on-demand page with three async sibling components, each producing HTML or failing.",

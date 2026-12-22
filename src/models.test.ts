@@ -189,6 +189,36 @@ const mutations = [
     to: `/\\ stream' = "broken"\n  /\\ status' = 302\n  /\\ UNCHANGED <<pageResult, componentResult,`,
   },
   {
+    model: "FormSubmission",
+    property: "OneRunPerSubmit",
+    from: `/\\ entry = "post"\n`,
+    to: `/\\ style # "router"\n`,
+  },
+  {
+    model: "FormSubmission",
+    property: "PlainReloadRunsAgain",
+    from: `  /\\ resends' = resends + 1\n  /\\ sent' = sent + 1\n  /\\ waiting' = sent + 1\n`,
+    to: `  /\\ resends' = resends + 1\n  /\\ sent' = sent\n  /\\ waiting' = sent\n`,
+  },
+  {
+    model: "FormSubmission",
+    property: "ShowsLatestResult",
+    from: `shown' = IF style = "redirect" THEN 0 ELSE waiting\n`,
+    to: `shown' = IF style = "redirect" THEN 0 ELSE 1\n`,
+  },
+  {
+    model: "FormSubmission",
+    property: "RedirectDropsResult",
+    from: `shown' = IF style = "redirect" THEN 0 ELSE waiting\n`,
+    to: `shown' = waiting\n`,
+  },
+  {
+    model: "FormSubmission",
+    property: "RouterReloadDropsResult",
+    from: `/\\ shown' = 0\n  /\\ UNCHANGED <<style, submits, resends,`,
+    to: `/\\ shown' = shown\n  /\\ UNCHANGED <<style, submits, resends,`,
+  },
+  {
     model: "MiddlewareNext",
     property: "AwaitedCodeWaits",
     from: `  /\\ call # "unawaited" => renders = started\n`,

@@ -1,5 +1,6 @@
 import { defineAction } from "astro:actions";
 import { createGates } from "../lib/gates.js";
+import { readJournal, record } from "../lib/journal.js";
 
 const gates = createGates();
 let runs = 0;
@@ -22,6 +23,18 @@ export const server = {
       // Leaves time for this answer to arrive before the one waiting on it.
       setTimeout(() => gates.open(label), 200);
       return { label };
+    },
+  }),
+  submit: defineAction({
+    accept: "form",
+    handler: async (form) => {
+      const key = form.get("key");
+      record(key, "run");
+      const run = readJournal(key).length;
+      // Keeps the first of two submissions pending while the second arrives.
+      if (form.get("holdFirst") && run === 1) await gates.waitFor(key);
+      gates.open(key);
+      return { run };
     },
   }),
 };
