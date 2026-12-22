@@ -153,13 +153,21 @@ if (islandUrl) {
     [path.join(serverFixtureDir, "dist", "server", "entry.mjs")],
     {
       env: { ...process.env, HOST: "127.0.0.1", PORT: String(port) },
-      stdio: "ignore",
+      stdio: ["ignore", "ignore", "pipe"],
     }
   );
+  let serverStderr = "";
+  server.stderr.setEncoding("utf8");
+  server.stderr.on("data", (chunk) => (serverStderr += chunk));
   try {
     const base = `http://127.0.0.1:${port}`;
     let response;
     for (let attempt = 0; attempt < 50; attempt += 1) {
+      if (server.exitCode !== null) {
+        throw new Error(
+          `server island fixture exited with code ${server.exitCode}\n${serverStderr}`
+        );
+      }
       try {
         response = await fetch(`${base}${islandUrl}`, {
           headers: { cookie: "name=senpai" },
@@ -169,7 +177,11 @@ if (islandUrl) {
         await new Promise((resolve) => setTimeout(resolve, 100));
       }
     }
-    if (!response) throw new Error("server island fixture did not start");
+    if (!response) {
+      throw new Error(
+        `server island fixture did not answer on port ${port} within 5s\n${serverStderr}`
+      );
+    }
     const islandHtml = await response.text();
     expect(
       "server island route renders personalised content on demand",
