@@ -67,7 +67,7 @@
     "lint:fix": "eslint --fix .",
     "check": "prettier --write . && eslint --fix .",
     "ci": "prettier --check . && eslint .",
-    "verify": "npm run ci && npm run typecheck && npm test && npm run build && npm run check:models && npm run conformance",
+    "verify": "npm run ci && npm run typecheck && npm test && npm run test:release && npm run build && npm run check:models && npm run conformance",
     "prepublishOnly": "npm run build",
     "release:version": "node scripts/release/next-version.js",
     "test:release": "node --test scripts/release/next-version.test.js"
