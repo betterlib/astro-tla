@@ -1,0 +1,55 @@
+{
+  "astroPin": "7.5.3",
+  "contracts": [
+    {
+      "bounds": "One island per directive plus one without a directive; at most 3 clicks.",
+      "guarantees": [
+        "An island with no client directive never hydrates and ships no component JavaScript.",
+        "Hydration happens only after the directive trigger fires: page load for client:load and client:only, idle for client:idle, visibility for client:visible, media match for client:media.",
+        "client:only ships no server-rendered HTML for the island.",
+        "A click before hydration is not handled by the island; the same click after hydration is."
+      ],
+      "id": "island-hydration",
+      "model": "IslandHydration",
+      "nonGuarantees": [
+        "No bound on when idle, visibility, or media triggers fire.",
+        "No guarantee about hydration order between islands whose triggers fire in the same task.",
+        "Framework-internal scheduling after the trigger is out of scope."
+      ],
+      "status": "model-checked, conformance-checked",
+      "title": "Island hydration triggers"
+    },
+    {
+      "bounds": "One server island, one shell.",
+      "guarantees": [
+        "The cached page shell contains fallback content, never personalised island content.",
+        "The island becomes visible only after a successful server render response.",
+        "Until the swap, the visitor sees the fallback, including while fetching and after a failed render."
+      ],
+      "id": "server-island",
+      "model": "ServerIsland",
+      "nonGuarantees": [
+        "No bound on fetch latency or retry policy.",
+        "Cache headers and CDN behaviour are out of scope."
+      ],
+      "status": "model-checked, conformance pending",
+      "title": "Server island fallback and swap"
+    },
+    {
+      "bounds": "One navigation, one persisted island.",
+      "guarantees": [
+        "Lifecycle events fire in order: before-preparation, after-preparation, before-swap, after-swap, page-load.",
+        "The swap happens only after preparation finished.",
+        "A navigation aborted during preparation never swaps."
+      ],
+      "id": "view-transition",
+      "model": "ViewTransition",
+      "nonGuarantees": [
+        "Animation timing and browser view-transition support are out of scope.",
+        "Persisted island state identity across multiple navigations is not yet modelled."
+      ],
+      "status": "model-checked, conformance pending",
+      "title": "View transition lifecycle order"
+    }
+  ]
+}
