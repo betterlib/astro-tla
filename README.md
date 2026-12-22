@@ -9,7 +9,7 @@
 
 **Find bugs in your Astro code with bounded TLA+ models, public contracts, and conformance checks of Astro behaviour.**
 
-Inspired by [kitten/react-tla](https://github.com/kitten/react-tla), which does the same for React. This project models the parts of Astro where ordering matters: island hydration, server islands, view transitions, middleware, actions, forms, and streaming.
+This project models the parts of Astro where ordering matters: island hydration, server islands, view transitions, middleware, actions, forms, and streaming.
 
 ## Install
 
