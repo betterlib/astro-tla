@@ -1,6 +1,6 @@
 {
   "name": "astro-tla",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Bounded TLA+ models, public contracts, and conformance checks for Astro behaviour.",
   "keywords": [
     "astro",
