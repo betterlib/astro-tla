@@ -12,10 +12,10 @@ DirectiveOf(i) == i
 SsrIslands == Islands \ {"only"}
 
 VARIABLES pageLoaded, triggered, hydrated, handledClicks, lostClicks,
-  handledIslands, lostIslands
+  handledIslands
 
 vars == <<pageLoaded, triggered, hydrated, handledClicks, lostClicks,
-  handledIslands, lostIslands>>
+  handledIslands>>
 
 Init ==
   /\ pageLoaded = FALSE
@@ -24,19 +24,18 @@ Init ==
   /\ handledClicks = 0
   /\ lostClicks = 0
   /\ handledIslands = {}
-  /\ lostIslands = {}
 
 PageLoad ==
   /\ ~pageLoaded
   /\ pageLoaded' = TRUE
   /\ triggered' = triggered \cup {"load", "only"}
-  /\ UNCHANGED <<hydrated, handledClicks, lostClicks, handledIslands, lostIslands>>
+  /\ UNCHANGED <<hydrated, handledClicks, lostClicks, handledIslands>>
 
 Trigger(i) ==
   /\ i \in {"idle", "visible", "media"}
   /\ i \notin triggered
   /\ triggered' = triggered \cup {i}
-  /\ UNCHANGED <<pageLoaded, hydrated, handledClicks, lostClicks, handledIslands, lostIslands>>
+  /\ UNCHANGED <<pageLoaded, hydrated, handledClicks, lostClicks, handledIslands>>
 
 Hydrate(i) ==
   /\ i \in Islands
@@ -44,7 +43,7 @@ Hydrate(i) ==
   /\ i \in triggered
   /\ i \notin hydrated
   /\ hydrated' = hydrated \cup {i}
-  /\ UNCHANGED <<pageLoaded, triggered, handledClicks, lostClicks, handledIslands, lostIslands>>
+  /\ UNCHANGED <<pageLoaded, triggered, handledClicks, lostClicks, handledIslands>>
 
 Click(i) ==
   /\ i \in Islands
@@ -52,9 +51,8 @@ Click(i) ==
   /\ IF i \in hydrated
        THEN /\ handledClicks' = handledClicks + 1
             /\ handledIslands' = handledIslands \cup {i}
-            /\ UNCHANGED <<lostClicks, lostIslands>>
+            /\ UNCHANGED lostClicks
        ELSE /\ lostClicks' = lostClicks + 1
-            /\ lostIslands' = lostIslands \cup {i}
             /\ UNCHANGED <<handledClicks, handledIslands>>
   /\ UNCHANGED <<pageLoaded, triggered, hydrated>>
 
@@ -71,7 +69,6 @@ TypeOK ==
   /\ handledClicks \in Nat
   /\ lostClicks \in Nat
   /\ handledIslands \subseteq Islands
-  /\ lostIslands \subseteq Islands
 
 \* An island with no client directive never hydrates.
 NoneNeverHydrates == "none" \notin hydrated
