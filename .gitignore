@@ -7,3 +7,6 @@ coverage/
 .env
 .env.*
 !.env.example
+
+conformance/fixture/dist/
+conformance/fixture/.astro/

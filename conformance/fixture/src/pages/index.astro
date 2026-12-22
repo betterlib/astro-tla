@@ -1,0 +1,17 @@
+---
+import Counter from '../components/Counter.jsx';
+---
+
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>astro-tla conformance fixture</title>
+  </head>
+  <body>
+    <section data-case="load"><Counter label="load" client:load /></section>
+    <section data-case="idle"><Counter label="idle" client:idle /></section>
+    <section data-case="visible"><Counter label="visible" client:visible /></section>
+    <section data-case="only"><Counter label="only" client:only="react" /></section>
+    <section data-case="none"><Counter label="none" /></section>
+  </body>
+</html>
