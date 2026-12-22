@@ -9,6 +9,11 @@ updates:
         versions: [">=7.0.0-0"]
       - dependency-name: "@types/node"
         versions: [">=23.0.0-0"]
+      # Astro and its integrations are pinned for conformance; bump the
+      # pin in contracts/catalog.json deliberately instead.
+      - dependency-name: astro
+      - dependency-name: "@astrojs/react"
+      - dependency-name: "@astrojs/node"
     groups:
       npm:
         patterns: ["*"]
