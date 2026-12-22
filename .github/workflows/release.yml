@@ -53,8 +53,7 @@ jobs:
         uses: ./.github/actions/install
         with:
           node-version: "24"
-      - run: bash scripts/check.sh
-      - run: npm run build
+      - run: npm run verify
       - if: steps.version.outputs.retry == 'false'
         env:
           TAG: ${{ steps.version.outputs.tag }}
