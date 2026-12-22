@@ -36,11 +36,12 @@
       "title": "Server island fallback and swap"
     },
     {
-      "bounds": "One navigation, one persisted island.",
+      "bounds": "One navigation, one persisted island, one plain island.",
       "guarantees": [
         "Lifecycle events fire in order: before-preparation, after-preparation, before-swap, after-swap, page-load.",
         "The swap happens only after preparation finished.",
-        "A navigation aborted during preparation never swaps."
+        "A navigation aborted during preparation never swaps and leaves island state untouched.",
+        "A persisted island keeps its state across the swap; a plain island is recreated with fresh state."
       ],
       "id": "view-transition",
       "model": "ViewTransition",
