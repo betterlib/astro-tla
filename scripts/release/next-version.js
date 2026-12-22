@@ -89,7 +89,7 @@ export function selectVersion({
 
 function main() {
   const pkg = JSON.parse(readFileSync("package.json", "utf8"));
-  if (pkg.private) throw new Error("Run template setup before publishing.");
+  if (pkg.private) throw new Error("package.json is private; refusing to publish.");
   const tags = execFileSync("git", ["tag", "--list", "v*"], {
     encoding: "utf8",
   })
