@@ -8,6 +8,7 @@ import { launchBrowser } from "./browser.mjs";
 import { checkFormSubmission } from "./form-submission.mjs";
 import { checkIslandHydration } from "./island-hydration.mjs";
 import { checkMiddleware } from "./middleware.mjs";
+import { checkNavigationSequence } from "./navigation-sequence.mjs";
 import { checkRuntimeNavigation } from "./runtime-navigation.mjs";
 import { checkServerIsland } from "./server-island.mjs";
 import { withStaticServer } from "./static-server.mjs";
@@ -152,7 +153,10 @@ const browser = await launchBrowser();
 try {
   await withStaticServer(path.join(fixtureDir, "dist"), async (origin) => {
     await checkIslandHydration(browser, origin, expect);
-    await checkRuntimeNavigation(browser, origin, expect);
+    for (const native of [true, false]) {
+      await checkRuntimeNavigation(browser, origin, expect, { native });
+      await checkNavigationSequence(browser, origin, expect, { native });
+    }
   });
   await withAdapterServer(
     path.join(serverFixtureDir, "dist", "server", "entry.mjs"),

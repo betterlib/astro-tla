@@ -326,6 +326,30 @@ const mutations = [
     from: `Append(written, Document[Len(written) + 1])`,
     to: `Append(written, Document[Len(Document) - Len(written)])`,
   },
+  {
+    model: "NavigationSequence",
+    property: "KeepsStateWhileMatched",
+    from: `IF HasIsland(page) /\\ HasIsland(target) THEN count`,
+    to: `IF page = target THEN count`,
+  },
+  {
+    model: "NavigationSequence",
+    property: "SwapsInStartOrder",
+    from: `swaps' = Append(swaps, current)`,
+    to: `swaps' = Append(swaps, IF queued = 0 THEN current ELSE queued)`,
+  },
+  {
+    model: "NavigationSequence",
+    property: "LatestNavigationWins",
+    from: `  /\\ phase' = IF queued = 0 THEN "idle" ELSE "preparing"\n`,
+    to: `  /\\ phase' = "idle"\n`,
+  },
+  {
+    model: "NavigationSequence",
+    property: "SwapCannotBeDropped",
+    from: `/\\ phase \\in {"idle", "preparing"}\n  /\\ started'`,
+    to: `/\\ phase \\in {"idle", "preparing", "swapping"}\n  /\\ started'`,
+  },
 ];
 
 describe("model properties", () => {

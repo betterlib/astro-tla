@@ -56,6 +56,7 @@ A passing model check proves the property inside the stated bound. It does not p
 | `island-hydration` | `IslandHydration` | model-checked, conformance-checked |
 | `server-island` | `ServerIsland` | model-checked, conformance-checked |
 | `view-transition` | `ViewTransition` | model-checked, conformance-checked |
+| `navigation-sequence` | `NavigationSequence` | model-checked, conformance-checked |
 | `middleware-order` | `MiddlewareOrder` | model-checked, conformance-checked |
 | `middleware-next` | `MiddlewareNext` | model-checked, conformance-checked |
 | `middleware-error` | `MiddlewareError` | model-checked, conformance-checked |

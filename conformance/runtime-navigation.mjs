@@ -1,4 +1,10 @@
 import { withPage } from "./browser.mjs";
+import {
+  followLink,
+  readLifecycle,
+  recordLifecycle,
+  removeNativeTransitions,
+} from "./navigation.mjs";
 
 const FIXTURE_TITLE = "astro-tla conformance fixture";
 const OTHER_TITLE = "astro-tla conformance fixture other";
@@ -9,19 +15,6 @@ const LIFECYCLE = [
   "astro:after-swap",
   "astro:page-load",
 ];
-// sessionStorage outlives a full page load, so the log covers both documents.
-function recordLifecycle(events) {
-  for (const type of events) {
-    document.addEventListener(type, () => {
-      const log = JSON.parse(sessionStorage.getItem("lifecycle") ?? "[]");
-      log.push({ type, title: document.title });
-      sessionStorage.setItem("lifecycle", JSON.stringify(log));
-    });
-  }
-}
-
-const readLifecycle = (page) =>
-  page.evaluate(() => JSON.parse(sessionStorage.getItem("lifecycle") ?? "[]"));
 
 const readCounters = async (page) => ({
   persisted: await page.textContent('[data-case="persist"] button'),
@@ -37,15 +30,6 @@ const waitForHydration = (page) =>
     )
   );
 
-// Clicking from script avoids the hover that would make Astro prefetch.
-const followLink = (page, href) =>
-  page.evaluate((target) => {
-    const link = document.createElement("a");
-    link.href = target;
-    document.body.append(link);
-    link.click();
-  }, href);
-
 const same = (actual, expected) =>
   JSON.stringify(actual) === JSON.stringify(expected);
 
@@ -53,9 +37,15 @@ const CLICKED = { persisted: "persist: 2", plain: "load: 1" };
 const RESET = { persisted: "persist: 0", plain: "load: 0" };
 
 /** Checks the ViewTransition contract by navigating in a real browser. */
-export async function checkRuntimeNavigation(browser, origin, expect) {
+export async function checkRuntimeNavigation(
+  browser,
+  origin,
+  expect,
+  { native }
+) {
   const withClickedPage = (scenario) =>
     withPage(browser, {}, async (page) => {
+      if (!native) await removeNativeTransitions(page);
       await page.addInitScript(recordLifecycle, LIFECYCLE);
       await page.goto(origin);
       await waitForHydration(page);
@@ -208,5 +198,8 @@ export async function checkRuntimeNavigation(browser, origin, expect) {
       )
     ),
   ]);
-  for (const [name, condition] of results.flat()) expect(name, condition);
+  const suffix = native ? "" : " (simulated transitions)";
+  for (const [name, condition] of results.flat()) {
+    expect(`${name}${suffix}`, condition);
+  }
 }

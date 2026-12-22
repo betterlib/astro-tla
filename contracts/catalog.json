@@ -48,13 +48,32 @@
       "id": "view-transition",
       "model": "ViewTransition",
       "nonGuarantees": [
-        "Animation timing and browser view-transition support are out of scope.",
+        "Animation timing is out of scope.",
         "The event order and cancellation behaviour are inputs to the model, checked by conformance rather than derived.",
-        "Conformance exercises single navigations in Chrome or Edge; other browsers and the fallback without native view transitions are not exercised.",
-        "Persisted island state identity across multiple navigations is not yet modelled."
+        "Conformance runs in Chrome or Edge, with the native View Transitions API and with it removed to exercise the default fallback=\"animate\"; other browsers and other fallback values are not exercised.",
+        "Several navigations in a row are covered by navigation-sequence."
       ],
       "status": "model-checked, conformance-checked",
       "title": "View transition lifecycle order"
+    },
+    {
+      "bounds": "At most three navigations and 2 clicks between two pages sharing a persisted island and one page without it; each navigation may start at any point of the previous one.",
+      "guarantees": [
+        "A persisted island keeps its state across any number of navigations between pages that both have it, back and forward included.",
+        "Visiting a page without the island drops its state: going back to a page with it starts fresh.",
+        "A navigation that starts before the previous one began its swap replaces it.",
+        "A navigation that starts during or after the previous swap does not cancel it: both pages are swapped in, in the order the navigations started.",
+        "Once everything settled, the page shown is the one navigated to last."
+      ],
+      "id": "navigation-sequence",
+      "model": "NavigationSequence",
+      "nonGuarantees": [
+        "Full page loads reset every island and are covered by view-transition, not modelled here.",
+        "The lifecycle events of two overlapping navigations interleave, so astro:page-load of the first can fire after astro:before-preparation of the second.",
+        "Pages whose persist ids differ, and transition:persist-props, are not modelled."
+      ],
+      "status": "model-checked, conformance-checked",
+      "title": "Consecutive view transitions"
     },
     {
       "bounds": "One request through sequence() with three middleware, each either awaiting next() or responding itself.",
