@@ -31,11 +31,12 @@ This repository uses npm. Commit package-lock.json with dependency changes. Depe
 | `npm run ci` | The same checks without writing, what CI runs |
 | `npm run check:models` | Model-check every contract (needs `npm run build` first) |
 | `npm run conformance` | Build and serve the fixtures with the pinned Astro and compare output |
+| `npm run verify` | Everything CI and the release workflow run, in order |
 
 Before opening a pull request, make sure the full set passes:
 
 ```sh
-npm run ci && npm run typecheck && npm run test && npm run build
+npm run verify
 ```
 
 ## Conventions
@@ -54,7 +55,7 @@ Keep each change focused and add tests for any new behaviour.
 
 ## Releasing (maintainers)
 
-Run the `release` workflow from `main`. Pass a bump (`patch`, `minor`, `major`, `prerelease`) or an explicit version such as `1.2.0` or `v1.2.0-rc.0`. A `minor` bump with `preid=rc` starts the next minor prerelease at `rc.0`. An abbreviated version such as `1.2.0-rc` picks the next number in that series.
+Run the `release` workflow from `main`. For the first release, pass the explicit version `0.1.0`: a bump is applied to the version already in package.json, so the default `patch` would publish 0.1.1. After that, pass a bump (`patch`, `minor`, `major`, `prerelease`) or an explicit version such as `1.2.0` or `v1.2.0-rc.0`. A `minor` bump with `preid=rc` starts the next minor prerelease at `rc.0`. An abbreviated version such as `1.2.0-rc` picks the next number in that series.
 
 The workflow checks and builds the selected version, pushes the version commit and tag together, publishes to npm through trusted publishing, then creates the GitHub Release. Configure the trusted publisher on npmjs.com under **Settings → Publishing access → Trusted publishers → GitHub**. Set the workflow file to `release.yml`.
 
