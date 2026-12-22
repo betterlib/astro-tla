@@ -45,8 +45,9 @@ npm run conformance
 - `.tla` の編集支援が欲しい場合だけ VS Code 拡張 `tlaplus.vscode-ide` を入れてください。
   拡張の TLC 実行には Java 11 以上が要りますが、この repo の検査結果の正は
   everystate (`npm run check:models`) です。TLC で別途確認するのは任意です
-- `scripts/*.sh` は bash 前提です。Windows では Git Bash か WSL で実行するか、
-  中身の npm スクリプトを個別に実行してください。CI は Ubuntu で回ります
+- 開発用スクリプトは npm スクリプトに寄せてあります。Windows でも
+  `npm run verify` で CI と同じ検査一式が回ります。bash が要るのは
+  GitHub Actions の release workflow 内だけです
 - 改行は `.gitattributes` で LF に固定されています
 
 ## 作業ルール
