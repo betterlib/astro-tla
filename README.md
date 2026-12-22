@@ -1,38 +1,74 @@
-# <package-name>
+# astro-tla
 
-> <package-description>
+> Bounded TLA+ models, public contracts, and conformance checks for Astro behaviour.
 
-[![npm](https://img.shields.io/npm/v/<package-name>)](https://www.npmjs.com/package/<package-name>)
-[![GitHub Workflow Status](https://img.shields.io/github/actions/workflow/status/<package-repo>/ci.yml?branch=main)](<package-git>/actions)
-[![GitHub](https://img.shields.io/github/license/<package-repo>)](<package-git>/blob/main/LICENSE)
-[![Node](https://img.shields.io/node/v/<package-name>)](https://www.npmjs.com/package/<package-name>)
+[![npm](https://img.shields.io/npm/v/astro-tla)](https://www.npmjs.com/package/astro-tla)
+[![GitHub Workflow Status](https://img.shields.io/github/actions/workflow/status/betterlib/astro-tla/ci.yml?branch=main)](https://github.com/betterlib/astro-tla/actions)
+[![GitHub](https://img.shields.io/github/license/betterlib/astro-tla)](https://github.com/betterlib/astro-tla/blob/main/LICENSE)
+[![Node](https://img.shields.io/node/v/astro-tla)](https://www.npmjs.com/package/astro-tla)
+
+**Find bugs in your Astro code with bounded TLA+ models, public contracts, and conformance checks of Astro behaviour.**
+
+Inspired by [kitten/react-tla](https://github.com/kitten/react-tla), which does the same for React. This project models the parts of Astro where ordering matters: island hydration, server islands, and view transitions.
 
 ## Install
 
 ```sh
-npm install <package-name>
+npm install -D astro-tla
 ```
 
 ## Usage
 
-<!-- Replace with a real usage example. -->
+For a quickstart, let your agent read `skills/astro-tla/SKILL.md`, or run the CLI yourself:
+
+```sh
+npx astro-tla find
+npx astro-tla explain island-hydration
+npx astro-tla check
+```
+
+Programmatic use:
 
 ```ts
-import { greet } from '<package-name>'
+import { checkAll, loadCatalog } from "astro-tla";
+
+const catalog = await loadCatalog();
+const results = await checkAll();
 ```
 
 ## Requirements
 
 - Node.js >= 22
+- Astro ^7.0.0 as an optional peer, for conformance checks against your version
 
-## Features
+## What this is
 
-<!-- Some description ... -->
+- **Bounded TLA+ models** in `models/`. Each model explores every interleaving of the relevant events within a stated bound, checked with [everystate](https://github.com/mattzcarey/everystate).
+- **Public contracts** in `contracts/catalog.json`. Each contract says what it guarantees, what it does not guarantee, and the bound the model was checked at.
+- **Conformance checks** in `conformance/`. A fixture Astro project pinned to a specific Astro version (currently 7.5.3) is built and its output compared against the model assumptions.
+
+A passing model check proves the property inside the stated bound. It does not prove Astro as a whole, and each contract lists its non-guarantees explicitly.
+
+## Contracts
+
+| Contract          | Model             | Status                                   |
+| ----------------- | ----------------- | ---------------------------------------- |
+| `island-hydration` | `IslandHydration` | model-checked, conformance-checked       |
+| `server-island`    | `ServerIsland`    | model-checked, conformance pending       |
+| `view-transition`  | `ViewTransition`  | model-checked, conformance pending       |
 
 ## Contributing
 
 Contributions are welcome! See [CONTRIBUTING.md](./CONTRIBUTING.md) for details.
 
+```sh
+npm install
+npm run build
+npm run check:models  # model-check every contract
+npm run conformance   # build the fixture with the pinned Astro and compare output
+npm test
+```
+
 ## License
 
-Distributed under the [<package-license> License](./LICENSE).
+Distributed under the [MIT License](./LICENSE).
