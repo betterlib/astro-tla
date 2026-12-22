@@ -1,0 +1,10 @@
+---
+import { record } from "../lib/journal.js";
+
+const { name, journal, delay = 0 } = Astro.props;
+record(journal, `${name}:start`);
+await new Promise((resolve) => setTimeout(resolve, delay));
+record(journal, `${name}:end`);
+---
+
+<p data-part={name}>{name}</p>

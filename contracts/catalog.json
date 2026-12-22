@@ -173,10 +173,28 @@
       "nonGuarantees": [
         "No guarantee about chunk boundaries or when the browser paints them.",
         "Proxies, CDNs, and adapters that buffer the response are out of scope.",
-        "Nested components and slots are not modelled."
+        "Nested components and slots are covered by streaming-nesting."
       ],
       "status": "model-checked, conformance-checked",
       "title": "Streaming order"
+    },
+    {
+      "bounds": "One on-demand page with an async parent that has one nested and one slotted component, and an async sibling after it.",
+      "guarantees": [
+        "Components in the parent's template and in its slot start only after the parent's frontmatter finished, so their waits add up.",
+        "A sibling starts without waiting for the parent.",
+        "A component in a slot the parent does not render never runs.",
+        "An expression written directly in the slot is evaluated before the parent runs, even when the parent does not render the slot.",
+        "HTML arrives in document order, with nested and slotted components in the parent's place."
+      ],
+      "id": "streaming-nesting",
+      "model": "StreamingNesting",
+      "nonGuarantees": [
+        "Slots rendered through Astro.slots.render(), passed to framework components, or rendered more than once are not modelled.",
+        "Errors in nested components are covered by streaming-order only for direct children of the page."
+      ],
+      "status": "model-checked, conformance-checked",
+      "title": "Nested components and slots"
     }
   ]
 }

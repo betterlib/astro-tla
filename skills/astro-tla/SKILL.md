@@ -26,6 +26,7 @@ Bounded TLA+ models, public contracts, and conformance checks for Astro behaviou
 - `action-submission`: identical calls each run the handler, so a double click runs it twice; each call gets its own result; a rejected call may still have run.
 - `form-submission`: reloading an answered form post runs the handler again unless the page redirects after success or uses the ClientRouter; a submission whose response was lost or replaced may still have run.
 - `streaming-order`: component HTML arrives in document order; the status is final once the page frontmatter finished, so redirect there and not in a component.
+- `streaming-nesting`: nested and slotted components start only after the parent's frontmatter, so their waits add up; an expression directly in a slot is evaluated even when the slot is not rendered, a component is not.
 
 ## Limits
 

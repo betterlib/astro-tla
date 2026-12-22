@@ -296,6 +296,36 @@ const mutations = [
     from: `Append(exited, open[Len(open)])`,
     to: `Append(exited, open[1])`,
   },
+  {
+    model: "StreamingNesting",
+    property: "ChildrenWaitForParent",
+    from: `!["sibling"] = "running"]`,
+    to: `!["sibling"] = "running", !["nested"] = "running"]`,
+  },
+  {
+    model: "StreamingNesting",
+    property: "SiblingStartsWithParent",
+    from: `, !["sibling"] = "running"]`,
+    to: `]`,
+  },
+  {
+    model: "StreamingNesting",
+    property: "UnrenderedSlotStaysIdle",
+    from: `IF rendersSlot THEN "running" ELSE "waiting"`,
+    to: `"running"`,
+  },
+  {
+    model: "StreamingNesting",
+    property: "SlotExpressionRunsFirst",
+    from: `slotExpression' = "evaluated"\n`,
+    to: `slotExpression' = slotExpression\n`,
+  },
+  {
+    model: "StreamingNesting",
+    property: "WritesInDocumentOrder",
+    from: `Append(written, Document[Len(written) + 1])`,
+    to: `Append(written, Document[Len(Document) - Len(written)])`,
+  },
 ];
 
 describe("model properties", () => {

@@ -1,0 +1,13 @@
+---
+import { record } from "../lib/journal.js";
+import Traced from "./Traced.astro";
+
+const { journal, rendersSlot } = Astro.props;
+record(journal, "parent:start");
+await new Promise((resolve) => setTimeout(resolve, 100));
+record(journal, "parent:end");
+---
+
+<p data-part="parent">parent</p>
+<Traced name="nested" journal={journal} delay={50} />
+{rendersSlot && <slot />}

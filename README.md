@@ -63,6 +63,7 @@ A passing model check proves the property inside the stated bound. It does not p
 | `action-submission` | `ActionSubmission` | model-checked, conformance-checked |
 | `form-submission` | `FormSubmission` | model-checked, conformance-checked |
 | `streaming-order` | `StreamingOrder` | model-checked, conformance-checked |
+| `streaming-nesting` | `StreamingNesting` | model-checked, conformance-checked |
 
 ## Contributing
 

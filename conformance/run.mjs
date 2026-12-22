@@ -11,6 +11,7 @@ import { checkMiddleware } from "./middleware.mjs";
 import { checkRuntimeNavigation } from "./runtime-navigation.mjs";
 import { checkServerIsland } from "./server-island.mjs";
 import { withStaticServer } from "./static-server.mjs";
+import { checkStreamingNesting } from "./streaming-nesting.mjs";
 import { checkStreamingOrder } from "./streaming-order.mjs";
 
 const rootDir = path.dirname(
@@ -176,6 +177,7 @@ try {
       await checkActionSubmission(browser, origin, expect);
       await checkFormSubmission(browser, origin, expect);
       await checkStreamingOrder(origin, expect);
+      await checkStreamingNesting(origin, expect);
     }
   );
 } finally {

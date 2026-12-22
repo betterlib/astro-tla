@@ -1,0 +1,28 @@
+---
+import Traced from "../components/Traced.astro";
+import Wrapper from "../components/Wrapper.astro";
+import { record } from "../lib/journal.js";
+
+export const prerender = false;
+
+const journal = Astro.url.searchParams.get("key");
+const rendersSlot = !Astro.url.searchParams.has("hide-slot");
+const evaluate = () => {
+  record(journal, "expression");
+  return "slot expression";
+};
+---
+
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>astro-tla nested streaming fixture</title>
+  </head>
+  <body>
+    <Wrapper journal={journal} rendersSlot={rendersSlot}>
+      <Traced name="slotted" journal={journal} />
+      <span>{evaluate()}</span>
+    </Wrapper>
+    <Traced name="sibling" journal={journal} />
+  </body>
+</html>
