@@ -47,7 +47,22 @@ jobs:
         env:
           TAG: ${{ steps.version.outputs.tag }}
           RETRY: ${{ steps.version.outputs.retry }}
-        run: bash scripts/release/prepare.sh
+        run: |
+          set -euo pipefail
+          if [[ $RETRY == true ]]; then
+            expected=${TAG#v}
+            tagged=$(git rev-parse --verify "refs/tags/$TAG^{commit}")
+            if [[ $tagged != "$(git rev-parse HEAD)" ]]; then
+              git switch --detach "$tagged"
+              echo 'changed_ref=true' >> "$GITHUB_OUTPUT"
+            fi
+            if [[ $(node -p 'require("./package.json").version') != "$expected" ]]; then
+              echo "package.json at $TAG does not match the tag." >&2
+              exit 1
+            fi
+          else
+            npm version "$TAG" --no-git-tag-version --allow-same-version --ignore-scripts
+          fi
       - if: steps.prepare.outputs.changed_ref == 'true'
         id: retry-install
         uses: ./.github/actions/install
@@ -57,13 +72,43 @@ jobs:
       - if: steps.version.outputs.retry == 'false'
         env:
           TAG: ${{ steps.version.outputs.tag }}
-        run: bash scripts/release/push.sh
+        run: |
+          set -euo pipefail
+          git config user.name 'github-actions[bot]'
+          git config user.email 'github-actions[bot]@users.noreply.github.com'
+          git add -- package.json
+          if git ls-files --error-unmatch package-lock.json >/dev/null 2>&1; then
+            git add -- package-lock.json
+          fi
+          if ! git diff --cached --quiet; then
+            git commit -m "release: $TAG"
+          fi
+          git tag "$TAG"
+          git push --atomic origin HEAD:refs/heads/main "refs/tags/$TAG"
       - env:
           NPM_CONFIG_REGISTRY: https://registry.npmjs.org
           DIST_TAG: ${{ steps.version.outputs.dist_tag }}
-        run: bash scripts/release/publish.sh
+        run: |
+          set -euo pipefail
+          path=$(node -p 'const p = require("./package.json"); encodeURIComponent(p.name) + "/" + p.version')
+          status=$(curl --silent --show-error --output /dev/null --write-out '%{http_code}' --max-time 30 "https://registry.npmjs.org/$path")
+          case "$status" in
+            200) echo 'This version is already published.' ;;
+            404) npm publish --access public --provenance --ignore-scripts --tag "$DIST_TAG" ;;
+            *) printf 'npm registry lookup failed (HTTP %s).\n' "$status" >&2; exit 1 ;;
+          esac
       - env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ steps.version.outputs.tag }}
           PRERELEASE: ${{ steps.version.outputs.prerelease }}
-        run: bash scripts/release/create-release.sh
+        run: |
+          set -euo pipefail
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            exit 0
+          fi
+
+          flags=(--verify-tag --generate-notes)
+          if [[ $PRERELEASE == true ]]; then
+            flags+=(--prerelease)
+          fi
+          gh release create "$TAG" "${flags[@]}"

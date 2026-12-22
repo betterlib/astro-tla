@@ -69,8 +69,8 @@
     "ci": "prettier --check . && eslint .",
     "verify": "npm run ci && npm run typecheck && npm test && npm run build && npm run check:models && npm run conformance",
     "prepublishOnly": "npm run build",
-    "test:template": "node --test scripts/release/next-version.test.js",
-    "release:version": "node scripts/release/next-version.js"
+    "release:version": "node scripts/release/next-version.js",
+    "test:release": "node --test scripts/release/next-version.test.js"
   },
   "dependencies": {
     "everystate": "^0.4.13"
