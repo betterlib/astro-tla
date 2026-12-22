@@ -8,14 +8,6 @@ const rootDir = path.dirname(
   fileURLToPath(new URL("../package.json", import.meta.url))
 );
 const fixtureDir = path.join(rootDir, "conformance", "fixture");
-const astroBin = path.join(
-  rootDir,
-  "node_modules",
-  "astro",
-  "bin",
-  "astro.mjs"
-);
-
 // The fixture must build with the Astro version the contracts pin.
 const catalog = JSON.parse(
   await readFile(path.join(rootDir, "contracts", "catalog.json"), "utf8")
@@ -33,6 +25,13 @@ if (installed.version !== catalog.astroPin) {
   process.exit(1);
 }
 console.log(`conformance: astro ${installed.version} (pinned)`);
+// The bin path moved between Astro majors; resolve it from the package.
+const astroBin = path.join(
+  rootDir,
+  "node_modules",
+  "astro",
+  installed.bin.astro
+);
 
 execFileSync(process.execPath, [astroBin, "build"], {
   cwd: fixtureDir,
@@ -136,7 +135,7 @@ expect(
   shell.includes("r.status !== 200")
 );
 
-const islandUrl = shell.match(/fetch\("([^"]+\/[^"]*)"/)?.[1];
+const islandUrl = shell.match(/fetch\(["']([^"']+\/[^"']*)["']/)?.[1];
 expect("server island shell fetches its island route", Boolean(islandUrl));
 
 async function freePort() {
