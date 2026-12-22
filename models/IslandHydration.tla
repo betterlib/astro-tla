@@ -11,9 +11,11 @@ DirectiveOf(i) == i
 \* Islands that ship server-rendered HTML. client:only does not.
 SsrIslands == Islands \ {"only"}
 
-VARIABLES pageLoaded, triggered, hydrated, handledClicks, lostClicks
+VARIABLES pageLoaded, triggered, hydrated, handledClicks, lostClicks,
+  handledIslands, lostIslands
 
-vars == <<pageLoaded, triggered, hydrated, handledClicks, lostClicks>>
+vars == <<pageLoaded, triggered, hydrated, handledClicks, lostClicks,
+  handledIslands, lostIslands>>
 
 Init ==
   /\ pageLoaded = FALSE
@@ -21,18 +23,20 @@ Init ==
   /\ hydrated = {}
   /\ handledClicks = 0
   /\ lostClicks = 0
+  /\ handledIslands = {}
+  /\ lostIslands = {}
 
 PageLoad ==
   /\ ~pageLoaded
   /\ pageLoaded' = TRUE
   /\ triggered' = triggered \cup {"load", "only"}
-  /\ UNCHANGED <<hydrated, handledClicks, lostClicks>>
+  /\ UNCHANGED <<hydrated, handledClicks, lostClicks, handledIslands, lostIslands>>
 
 Trigger(i) ==
   /\ i \in {"idle", "visible", "media"}
   /\ i \notin triggered
   /\ triggered' = triggered \cup {i}
-  /\ UNCHANGED <<pageLoaded, hydrated, handledClicks, lostClicks>>
+  /\ UNCHANGED <<pageLoaded, hydrated, handledClicks, lostClicks, handledIslands, lostIslands>>
 
 Hydrate(i) ==
   /\ i \in Islands
@@ -40,16 +44,18 @@ Hydrate(i) ==
   /\ i \in triggered
   /\ i \notin hydrated
   /\ hydrated' = hydrated \cup {i}
-  /\ UNCHANGED <<pageLoaded, triggered, handledClicks, lostClicks>>
+  /\ UNCHANGED <<pageLoaded, triggered, handledClicks, lostClicks, handledIslands, lostIslands>>
 
 Click(i) ==
   /\ i \in Islands
   /\ handledClicks + lostClicks < 3
   /\ IF i \in hydrated
        THEN /\ handledClicks' = handledClicks + 1
-            /\ UNCHANGED lostClicks
+            /\ handledIslands' = handledIslands \cup {i}
+            /\ UNCHANGED <<lostClicks, lostIslands>>
        ELSE /\ lostClicks' = lostClicks + 1
-            /\ UNCHANGED handledClicks
+            /\ lostIslands' = lostIslands \cup {i}
+            /\ UNCHANGED <<handledClicks, handledIslands>>
   /\ UNCHANGED <<pageLoaded, triggered, hydrated>>
 
 Next ==
@@ -64,6 +70,8 @@ TypeOK ==
   /\ hydrated \subseteq Islands
   /\ handledClicks \in Nat
   /\ lostClicks \in Nat
+  /\ handledIslands \subseteq Islands
+  /\ lostIslands \subseteq Islands
 
 \* An island with no client directive never hydrates.
 NoneNeverHydrates == "none" \notin hydrated
@@ -77,4 +85,11 @@ OnlyHasNoSsr == "only" \notin SsrIslands
 \* Clicks are accounted for: handled only after hydration, lost before it.
 \* The bound keeps the state space finite.
 ClickBound == handledClicks + lostClicks <= 3
+
+\* A click is handled only by an island that has hydrated. Hydration is
+\* never undone, so every island that handled a click is still hydrated.
+HandledOnlyWhenHydrated == handledIslands \subseteq hydrated
+
+\* An island with no directive never handles a click.
+NoneNeverHandles == "none" \notin handledIslands
 =============================================================================
